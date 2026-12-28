@@ -1,0 +1,20 @@
+{
+  "name": "smart-fitting-room-system",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "python server.py",
+    "start": "python server.py"
+  },
+  "keywords": [
+    "react",
+    "smart-fitting-room",
+    "pir-motion-sensor",
+    "sms-alerts",
+    "ece-mini-project"
+  ],
+  "author": "G. Tejashree, Vijayalakshmi.R (Dr. AIT - 22ECM506)",
+  "license": "MIT"
+}
+

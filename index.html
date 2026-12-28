@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy-Preserving Smart Fitting Room System | ECE Mini Project</title>
+
+    <!-- React 18 & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        :root {
+            --cream: #FFFDD0;
+            --cream-card: #FFFEF5;
+            --burgundy: #800020;
+            --candy-pink: #E4717A;
+            --candy-pink-hover: #cb4e58;
+            --dark-burgundy: #590016;
+            --green-unoccupied: #16a34a;
+            --red-occupied: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--cream);
+            color: var(--burgundy);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--burgundy);
+            color: var(--cream);
+            padding: 1.1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 160px;
+        }
+
+        .back-btn {
+            background: transparent;
+            color: var(--cream);
+            border: 2px solid var(--cream);
+            padding: 0.5rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: var(--cream);
+            color: var(--burgundy);
+        }
+
+        .header-center {
+            text-align: center;
+        }
+
+        .header-center h1 {
+            font-size: 1.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .header-subtitle {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        /* Top Right Help / Staff Toggle */
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            min-width: 160px;
+            justify-content: flex-end;
+        }
+
+        .help-btn {
+            background-color: var(--candy-pink);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.3rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+        }
+
+        .help-btn:hover {
+            background-color: var(--candy-pink-hover);
+            transform: translateY(-2px);
+        }
+
+        .server-desk-btn {
+            background: transparent;
+            color: var(--cream);
+            border: 1.5px solid var(--cream);
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .server-desk-btn:hover {
+            background: var(--cream);
+            color: var(--burgundy);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* View 0: Three Trial Room Selection (Shown before Men, Women, Kids) */
+        .room-select-grid {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        .room-select-card {
+            background: white;
+            border: 3px solid var(--candy-pink);
+            border-radius: 16px;
+            padding: 2.4rem 1.8rem;
+            width: 245px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 18px rgba(0,0,0,0.06);
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .room-select-card:hover {
+            transform: translateY(-10px);
+            background-color: var(--candy-pink);
+            color: white;
+        }
+
+        .room-select-card:hover .animated-avatar {
+            animation: bounce 1s infinite;
+        }
+
+        .room-select-card:hover .room-card-hint {
+            color: #fff;
+            opacity: 0.95;
+        }
+
+        .room-card-hint {
+            font-size: 0.85rem;
+            color: #631024;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        .room-select-cta {
+            margin-top: 0.4rem;
+            background: var(--burgundy);
+            color: var(--cream);
+            padding: 0.45rem 1rem;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: bold;
+        }
+
+        .room-select-card:hover .room-select-cta {
+            background: white;
+            color: var(--burgundy);
+        }
+
+        /* View 1: Category Selection (Men, Women, Kids) */
+        .category-intro {
+            text-align: center;
+            margin-bottom: 2.2rem;
+        }
+
+        .category-intro h2 {
+            font-size: 1.9rem;
+            color: var(--burgundy);
+            margin-bottom: 0.4rem;
+        }
+
+        .category-intro p {
+            font-size: 1rem;
+            color: #631024;
+        }
+
+        #category-view {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .category-card {
+            background: white;
+            border: 3px solid var(--candy-pink);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            width: 240px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 18px rgba(0,0,0,0.06);
+            user-select: none;
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px);
+            background-color: var(--candy-pink);
+            color: white;
+        }
+
+        .animated-avatar {
+            font-size: 6rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+            font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+            user-select: none;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        .category-card:hover .animated-avatar {
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .category-card h3 {
+            font-size: 1.7rem;
+            margin: 0;
+        }
+
+        /* View 2: Store Interface (5 Types & 3-4 Varieties) */
+        #store-view {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 860px) {
+            #store-view {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar: 5 Clothing Types */
+        .sidebar {
+            background: white;
+            border: 2px solid var(--candy-pink);
+            border-radius: 12px;
+            padding: 1.2rem;
+            height: fit-content;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+
+        .sidebar h3 {
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--candy-pink);
+            padding-bottom: 0.6rem;
+            font-size: 1.25rem;
+            color: var(--burgundy);
+        }
+
+        .clothing-type {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.6rem;
+            background: var(--cream);
+            border: 1px solid var(--candy-pink);
+            color: var(--burgundy);
+            font-weight: bold;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .clothing-type:hover, .clothing-type.active {
+            background: var(--candy-pink);
+            color: white;
+            transform: translateX(4px);
+            border-color: var(--candy-pink);
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            color: var(--burgundy);
+        }
+
+        .variety-count {
+            background: var(--cream);
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--burgundy);
+            border: 1px solid var(--candy-pink);
+        }
+
+        /* 3 to 4 Varieties Grid */
+        .variety-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.4rem;
+        }
+
+        .variety-card {
+            background: white;
+            border: 1.5px solid #ddd;
+            border-radius: 12px;
+            padding: 1.2rem;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .variety-card:hover {
+            box-shadow: 0 10px 22px rgba(128, 0, 32, 0.2);
+            border-color: var(--candy-pink);
+            transform: translateY(-5px);
+        }
+
+        .variety-badge {
+            display: inline-block;
+            background: var(--burgundy);
+            color: var(--cream);
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            align-self: center;
+        }
+
+        /* --- ANIMATED CLOTH IMAGE CONTAINER & EFFECTS --- */
+        .product-image-container {
+            width: 100%;
+            height: 185px;
+            background: var(--cream);
+            border-radius: 10px;
+            margin-bottom: 0.8rem;
+            position: relative;
+            overflow: hidden;
+            border: 2px dashed var(--candy-pink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .animated-cloth-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            animation: clothSubtleFloat 3.8s ease-in-out infinite;
+            transition: transform 0.4s ease, filter 0.3s ease;
+        }
+
+        @keyframes clothSubtleFloat {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-5px) scale(1.02); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+
+        .variety-card:hover .animated-cloth-img {
+            transform: scale(1.08) translateY(-4px);
+            filter: drop-shadow(0 6px 14px rgba(128, 0, 32, 0.3));
+        }
+
+        /* Luxury Light Reflection Shimmer Sweep */
+        .cloth-shimmer {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(115deg, transparent 25%, rgba(255,255,255,0.5) 50%, transparent 75%);
+            transform: translateX(-100%);
+            pointer-events: none;
+        }
+
+        .variety-card:hover .cloth-shimmer {
+            animation: shimmerEffect 1.2s ease-in-out;
+        }
+
+        @keyframes shimmerEffect {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+
+        /* Floating Icon Badge in Corner */
+        .cloth-icon-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(4px);
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+            animation: badgeBob 2.5s ease-in-out infinite;
+        }
+
+        @keyframes badgeBob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .variety-card h4 {
+            font-size: 1.1rem;
+            color: var(--burgundy);
+            margin: 0.3rem 0;
+        }
+
+        .variety-desc {
+            font-size: 0.78rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            min-height: 2rem;
+        }
+
+        .variety-price {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #222;
+            margin-bottom: 0.6rem;
+        }
+
+        .color-chips {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 0.6rem;
+        }
+
+        .color-chip {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 0 3px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .color-chip.active {
+            transform: scale(1.25);
+            outline: 2px solid var(--burgundy);
+            outline-offset: 1px;
+        }
+
+        .size-chips {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-bottom: 0.8rem;
+        }
+
+        .size-chip {
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background: #f8f8f8;
+            cursor: pointer;
+        }
+
+        .size-chip.active {
+            background: var(--burgundy);
+            color: var(--cream);
+            border-color: var(--burgundy);
+        }
+
+        .action-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.55rem;
+            width: 100%;
+        }
+
+        .btn-exchange {
+            background: var(--burgundy);
+            color: var(--cream);
+            border: 1.5px solid var(--burgundy);
+            padding: 0.62rem 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.86rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-exchange:hover {
+            background: var(--candy-pink);
+            border-color: var(--candy-pink);
+            color: white;
+        }
+
+        .btn-return {
+            background: var(--cream);
+            color: var(--burgundy);
+            border: 1.5px solid var(--burgundy);
+            padding: 0.62rem 0.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.86rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .btn-return:hover {
+            background: var(--candy-pink);
+            border-color: var(--candy-pink);
+            color: white;
+        }
+
+        .tray-action-badge {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: bold;
+            padding: 2px 7px;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-exchange {
+            background: var(--burgundy);
+            color: var(--cream);
+        }
+
+        .badge-return {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Request Tray Section */
+        .cart-section {
+            background: white;
+            border: 2.5px solid var(--burgundy);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 6px 14px rgba(128, 0, 32, 0.08);
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid #eee;
+            padding-bottom: 0.8rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .cart-items {
+            display: flex;
+            gap: 1.2rem;
+            overflow-x: auto;
+            padding: 1.2rem 0;
+            min-height: 110px;
+            align-items: center;
+        }
+
+        .cart-item {
+            min-width: 140px;
+            background: var(--cream);
+            border: 1.5px solid var(--candy-pink);
+            padding: 0.8rem 0.6rem;
+            border-radius: 8px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            flex-shrink: 0;
+        }
+
+        .cart-thumb {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin: 0 auto 4px auto;
+            border: 1px solid var(--candy-pink);
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--burgundy);
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-footer {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .btn-request {
+            background: var(--candy-pink);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.6rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(228, 113, 122, 0.4);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-request:hover {
+            background: var(--candy-pink-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-request:disabled {
+            background: #ccc;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* SERVER / STAFF INTERFACE ("FOR US") */
+        .server-container {
+            background: white;
+            border-radius: 14px;
+            border: 3px solid var(--burgundy);
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+
+        .server-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--candy-pink);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .privacy-guarantee-banner {
+            background: #f0fdf4;
+            border: 1.5px solid #86efac;
+            color: #166534;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Occupancy Dashboard Cards */
+        .rooms-status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .room-card {
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 1.2rem;
+            background: #f8fafc;
+            transition: all 0.3s;
+        }
+
+        .room-card.pending {
+            border-color: #94a3b8;
+            background: #f1f5f9;
+        }
+
+        .room-card.occupied {
+            border-color: var(--red-occupied);
+            background: #fff5f5;
+        }
+
+        .room-card.unoccupied {
+            border-color: var(--green-unoccupied);
+            background: #f0fdf4;
+        }
+
+        .room-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .room-title {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: var(--burgundy);
+        }
+
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 14px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .pill-pending {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .pill-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .pill-green {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .time-detail {
+            margin: 0.8rem 0;
+            font-size: 0.85rem;
+            color: #444;
+            background: rgba(255,255,255,0.8);
+            padding: 0.6rem;
+            border-radius: 6px;
+            border: 1px solid #eee;
+        }
+
+        .radar-box {
+            background: #2b2b2b;
+            color: #e5e5e5;
+            padding: 0.6rem;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.78rem;
+            line-height: 1.4;
+            margin-top: 0.6rem;
+        }
+
+        .radar-title {
+            color: #4ade80;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        /* Room Mirror QR Code Box Below PIR Sensor Output */
+        .room-qr-box {
+            margin-top: 0.8rem;
+            background: var(--cream);
+            border: 1.5px solid var(--candy-pink);
+            border-radius: 8px;
+            padding: 0.8rem;
+            text-align: center;
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        .room-qr-title {
+            font-size: 0.82rem;
+            font-weight: bold;
+            color: var(--burgundy);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .qr-code-img {
+            width: 105px;
+            height: 105px;
+            margin: 0 auto;
+            display: block;
+            border-radius: 6px;
+            background: white;
+            padding: 4px;
+            border: 1px solid #e5d8cc;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .qr-scan-hint {
+            font-size: 0.72rem;
+            color: #666;
+            margin-top: 6px;
+        }
+
+        .launch-room-btn {
+            margin-top: 6px;
+            background: var(--burgundy);
+            color: var(--cream);
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .launch-room-btn:hover {
+            background: var(--candy-pink);
+            color: white;
+        }
+
+        .toggle-sensor-btn {
+            background: var(--burgundy);
+            color: white;
+            border: none;
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 0.8rem;
+            width: 100%;
+        }
+
+        .toggle-sensor-btn:hover {
+            background: var(--candy-pink);
+        }
+
+        .pir-sim-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.45rem;
+            margin-top: 0.75rem;
+        }
+
+        .btn-pir-motion {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 0.45rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-pir-motion:hover {
+            background: #b91c1c;
+        }
+
+        .btn-pir-clear {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 0.45rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-pir-clear:hover {
+            background: #15803d;
+        }
+
+        /* Mobile SMS Alert Settings Panel */
+        .sms-panel {
+            margin-top: 2rem;
+            background: #fffbeb;
+            border: 2px solid var(--candy-pink);
+            border-radius: 12px;
+            padding: 1.4rem;
+        }
+
+        .sms-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 0.85rem;
+            margin-top: 0.9rem;
+        }
+
+        .sms-field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: var(--burgundy);
+            margin-bottom: 4px;
+        }
+
+        .sms-input {
+            width: 100%;
+            padding: 0.5rem 0.7rem;
+            border: 1.5px solid #e2b4b8;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            background: white;
+            color: #222;
+        }
+
+        .sms-log-list {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .sms-log-item {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 0.65rem 0.9rem;
+            font-size: 0.82rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        /* Assistance Requests Queue Table */
+        .requests-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .requests-table th, .requests-table td {
+            padding: 0.85rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .requests-table th {
+            background-color: var(--burgundy);
+            color: var(--cream);
+        }
+
+        .btn-resolved {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-resolved:hover {
+            background: #15803d;
+            transform: scale(1.05);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2.2rem;
+            border-radius: 12px;
+            border: 3px solid var(--burgundy);
+            text-align: center;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .modal-btn {
+            background: var(--burgundy);
+            color: white;
+            border: none;
+            padding: 0.6rem 2rem;
+            border-radius: 6px;
+            margin-top: 1.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .modal-btn-secondary {
+            background: transparent;
+            color: var(--burgundy);
+            border: 1.5px solid var(--burgundy);
+            padding: 0.55rem 1.4rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .pin-input-wrap {
+            position: relative;
+            margin-top: 1.2rem;
+        }
+
+        .pin-input {
+            width: 100%;
+            padding: 0.75rem 2.6rem 0.75rem 1rem;
+            font-size: 1.05rem;
+            letter-spacing: 2px;
+            border: 2px solid var(--candy-pink);
+            border-radius: 8px;
+            text-align: center;
+            color: var(--burgundy);
+            font-weight: bold;
+            outline: none;
+            background: var(--cream-card);
+        }
+
+        .pin-input:focus {
+            border-color: var(--burgundy);
+            box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.12);
+        }
+
+        .pin-toggle-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .pin-error {
+            color: #dc2626;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-top: 0.6rem;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 4rem;
+            background: var(--burgundy);
+            color: var(--cream);
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.85rem;
+            border-top: 3px solid var(--candy-pink);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        class ErrorBoundary extends React.Component {
+            constructor(props) {
+                super(props);
+                this.state = { hasError: false, errorMsg: '' };
+            }
+            static getDerivedStateFromError(error) {
+                return { hasError: true, errorMsg: (error && error.message) || String(error) };
+            }
+            render() {
+                if (this.state.hasError) {
+                    return (
+                        <div style={{ maxWidth: '600px', margin: '3rem auto', padding: '2rem', background: 'white', border: '3px solid #800020', borderRadius: '12px', textAlign: 'center', fontFamily: 'sans-serif' }}>
+                            <h2 style={{ color: '#800020' }}>Interface Recovery</h2>
+                            <p style={{ margin: '1rem 0', color: '#444' }}>{this.state.errorMsg}</p>
+                            <button
+                                onClick={() => this.setState({ hasError: false, errorMsg: '' })}
+                                style={{ background: '#800020', color: '#FFFDD0', border: 'none', padding: '0.7rem 1.5rem', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}
+                            >
+                                Reload Interface
+                            </button>
+                        </div>
+                    );
+                }
+                return this.props.children;
+            }
+        }
+
+        // --- INVENTORY DATA WITH MATCHING ANIMATED CLOTHING IMAGES ---
+        const CLOTHING_INVENTORY = {
+            'Men': {
+                'Topwear': [
+                    { id: 'm-top-1', variety: 'Variety 1', name: 'Velvet Evening Blazer', price: 3499, icon: '🧥', image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=600&auto=format&fit=crop&q=80', desc: 'Satin peak lapel blazer for formal events.', colors: ['#800020', '#111827', '#1e3a8a'] },
+                    { id: 'm-top-2', variety: 'Variety 2', name: 'Egyptian Cotton Cutaway Shirt', price: 1899, icon: '👔', image: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&auto=format&fit=crop&q=80', desc: 'Wrinkle-resistant tailored slim fit dress shirt.', colors: ['#FFFDD0', '#bae6fd', '#fbcfe8'] },
+                    { id: 'm-top-3', variety: 'Variety 3', name: 'Casual Linen Henley Tee', price: 1199, icon: '👕', image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=600&auto=format&fit=crop&q=80', desc: 'Breathable organic linen for everyday comfort.', colors: ['#374151', '#800020', '#15803d'] },
+                    { id: 'm-top-4', variety: 'Variety 4', name: 'Mandarin Collar Ethnic Kurta', price: 1599, icon: '🥻', image: 'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&auto=format&fit=crop&q=80', desc: 'Contemporary festive long tunic with side vents.', colors: ['#800020', '#FFFDD0', '#d97706'] }
+                ],
+                'Bottomwear': [
+                    { id: 'm-bot-1', variety: 'Variety 1', name: 'Italian Wool Slim Chinos', price: 2299, icon: '👖', image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&auto=format&fit=crop&q=80', desc: 'Stretch cotton-wool blend with tapered hem.', colors: ['#374151', '#c29b74', '#1e293b'] },
+                    { id: 'm-bot-2', variety: 'Variety 2', name: 'Indigo Selvedge Denim', price: 2599, icon: '👖', image: 'https://images.unsplash.com/photo-1542272604-780c96856592?w=600&auto=format&fit=crop&q=80', desc: 'Raw Japanese denim with reinforced rivets.', colors: ['#0f172a', '#1e3a8a'] },
+                    { id: 'm-bot-3', variety: 'Variety 3', name: 'Pleated Formal Dress Pants', price: 1999, icon: '👖', image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&auto=format&fit=crop&q=80', desc: 'Double pleats with expandable comfort waistband.', colors: ['#111827', '#800020', '#6b7280'] }
+                ],
+                'Outerwear': [
+                    { id: 'm-out-1', variety: 'Variety 1', name: 'Double-Breasted Wool Trench', price: 4999, icon: '🧥', image: 'https://images.unsplash.com/photo-1544441893-675973e31985?w=600&auto=format&fit=crop&q=80', desc: 'Thermal wool blend with storm flap and belt.', colors: ['#d4b996', '#111827', '#800020'] },
+                    { id: 'm-out-2', variety: 'Variety 2', name: 'Suede Biker Bomber Jacket', price: 3999, icon: '🧥', image: 'https://images.unsplash.com/photo-1495105787522-5334e3ffa0ef?w=600&auto=format&fit=crop&q=80', desc: 'Plush faux-suede with silver hardware zippers.', colors: ['#854d0e', '#1f2937', '#800020'] },
+                    { id: 'm-out-3', variety: 'Variety 3', name: 'Merino Wool Zip Cardigan', price: 2499, icon: '🧶', image: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600&auto=format&fit=crop&q=80', desc: 'Fine-gauge knit zip sweater for layering.', colors: ['#374151', '#800020', '#1e3a8a'] }
+                ],
+                'Footwear': [
+                    { id: 'm-foot-1', variety: 'Variety 1', name: 'Oxford Leather Brogues', price: 3499, icon: '👞', image: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?w=600&auto=format&fit=crop&q=80', desc: 'Goodyear welted genuine leather formal brogues.', colors: ['#630320', '#854d0e', '#111827'] },
+                    { id: 'm-foot-2', variety: 'Variety 2', name: 'Italian Chelsea Boots', price: 3899, icon: '👢', image: 'https://images.unsplash.com/photo-1638247025967-b4e38f787b76?w=600&auto=format&fit=crop&q=80', desc: 'Elastic side goring with rubber lug sole.', colors: ['#854d0e', '#111827', '#4b5563'] },
+                    { id: 'm-foot-3', variety: 'Variety 3', name: 'Minimalist White Sneakers', price: 2799, icon: '👟', image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&auto=format&fit=crop&q=80', desc: 'Calfskin leather with cushioned insoles.', colors: ['#ffffff', '#000000'] }
+                ],
+                'Accessories': [
+                    { id: 'm-acc-1', variety: 'Variety 1', name: 'Chronograph Leather Watch', price: 3299, icon: '⌚', image: 'https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=600&auto=format&fit=crop&q=80', desc: 'Waterproof multi-dial timepiece with sapphire glass.', colors: ['#b76e79', '#94a3b8'] },
+                    { id: 'm-acc-2', variety: 'Variety 2', name: 'Reversible Leather Belt', price: 1299, icon: '🥋', image: 'https://images.unsplash.com/photo-1624222247344-550fb60583dc?w=600&auto=format&fit=crop&q=80', desc: 'Rotatable buckle (Burgundy & Black sides).', colors: ['#800020', '#000000'] },
+                    { id: 'm-acc-3', variety: 'Variety 3', name: 'Silk Tie & Pocket Square Set', price: 899, icon: '👔', image: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=600&auto=format&fit=crop&q=80', desc: 'Woven micro-pattern matching formal accessory set.', colors: ['#800020', '#1e3a8a', '#d97706'] }
+                ]
+            },
+            'Women': {
+                'Topwear': [
+                    { id: 'w-top-1', variety: 'Variety 1', name: 'Silk Ruffle Evening Blouse', price: 1499, icon: '👚', image: 'https://images.unsplash.com/photo-1551163943-3f6a855d1153?w=600&auto=format&fit=crop&q=80', desc: 'Pleated silk finish with delicate pearl buttons.', colors: ['#E4717A', '#FFFDD0', '#800020'] },
+                    { id: 'w-top-2', variety: 'Variety 2', name: 'Floral Embroidered Peplum', price: 1799, icon: '🌸', image: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?w=600&auto=format&fit=crop&q=80', desc: 'Handcrafted floral embroidery with tie-up belt.', colors: ['#f472b6', '#38bdf8', '#fbbf24'] },
+                    { id: 'w-top-3', variety: 'Variety 3', name: 'Ribbed Cashmere Turtleneck', price: 1299, icon: '🧶', image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&auto=format&fit=crop&q=80', desc: 'Soft cashmere knit for winter layering.', colors: ['#1f2937', '#e5e7eb', '#800020'] },
+                    { id: 'w-top-4', variety: 'Variety 4', name: 'Lace Bell-Sleeve Tunic', price: 1699, icon: '👚', image: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=600&auto=format&fit=crop&q=80', desc: 'Chic Bohemian sheer lace finish with inner lining.', colors: ['#FFFDD0', '#E4717A', '#111827'] }
+                ],
+                'Bottomwear': [
+                    { id: 'w-bot-1', variety: 'Variety 1', name: 'Tailored Ankle Trousers', price: 1899, icon: '👖', image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&auto=format&fit=crop&q=80', desc: 'Slim-cut ankle length trousers with belt loops.', colors: ['#800020', '#111827', '#d6c0a6'] },
+                    { id: 'w-bot-2', variety: 'Variety 2', name: 'Pleated Velvet Midi Skirt', price: 2199, icon: '👗', image: 'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=600&auto=format&fit=crop&q=80', desc: 'Lustrous velvet accordion pleats with metallic glow.', colors: ['#800020', '#1e3a8a', '#475569'] },
+                    { id: 'w-bot-3', variety: 'Variety 3', name: 'Wide-Leg Linen Palazzos', price: 1399, icon: '🩳', image: 'https://images.unsplash.com/photo-1551803091-e20673f15770?w=600&auto=format&fit=crop&q=80', desc: 'Breezy organic cotton-linen with drawstring waist.', colors: ['#FFFDD0', '#E4717A', '#15803d'] }
+                ],
+                'Outerwear': [
+                    { id: 'w-out-1', variety: 'Variety 1', name: 'Parisian Bouclé Jacket', price: 3499, icon: '🧥', image: 'https://images.unsplash.com/photo-1548624149-f9b1859aa9d0?w=600&auto=format&fit=crop&q=80', desc: 'Vintage Parisian tweed with gold crest buttons.', colors: ['#fbcfe8', '#FFFDD0', '#111827'] },
+                    { id: 'w-out-2', variety: 'Variety 2', name: 'Cashmere Waterfall Shrug', price: 2499, icon: '🧣', image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=600&auto=format&fit=crop&q=80', desc: 'Draped open-front lightweight cashmere layer.', colors: ['#800020', '#9ca3af', '#fde047'] },
+                    { id: 'w-out-3', variety: 'Variety 3', name: 'Classic Trench Overcoat', price: 4299, icon: '🧥', image: 'https://images.unsplash.com/photo-1539533018447-63fcce667883?w=600&auto=format&fit=crop&q=80', desc: 'Water-resistant cotton trench with waist cinch.', colors: ['#d4b996', '#1e293b', '#800020'] }
+                ],
+                'Footwear': [
+                    { id: 'w-foot-1', variety: 'Variety 1', name: 'Burgundy Suede Stilettos', price: 2999, icon: '👠', image: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600&auto=format&fit=crop&q=80', desc: '3-inch cushioned pointed toe party heels.', colors: ['#800020', '#111827', '#e2cfb7'] },
+                    { id: 'w-foot-2', variety: 'Variety 2', name: 'Block Heel Mules', price: 2199, icon: '👡', image: 'https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?w=600&auto=format&fit=crop&q=80', desc: 'Slip-on block heels with crystal accent buckle.', colors: ['#FFFDD0', '#E4717A', '#ca8a04'] },
+                    { id: 'w-foot-3', variety: 'Variety 3', name: 'Leather Penny Loafers', price: 2499, icon: '👞', image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&auto=format&fit=crop&q=80', desc: 'Everyday chic handcrafted soft leather loafers.', colors: ['#3b2f2f', '#111827', '#800020'] }
+                ],
+                'Accessories': [
+                    { id: 'w-acc-1', variety: 'Variety 1', name: 'Quilted Chain Crossbody', price: 1899, icon: '👜', image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&auto=format&fit=crop&q=80', desc: 'Textured vegan leather with gold turn-lock.', colors: ['#800020', '#FFFDD0', '#111827'] },
+                    { id: 'w-acc-2', variety: 'Variety 2', name: 'Cultured Pearl Choker', price: 1299, icon: '📿', image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600&auto=format&fit=crop&q=80', desc: 'Freshwater pearls with matching drop earrings.', colors: ['#ffffff', '#fef08a'] },
+                    { id: 'w-acc-3', variety: 'Variety 3', name: 'Rose Gold Dial Watch', price: 2799, icon: '⌚', image: 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?w=600&auto=format&fit=crop&q=80', desc: 'Sleek quartz movement with mesh metal strap.', colors: ['#b76e79', '#94a3b8'] }
+                ]
+            },
+            'Kids': {
+                'Topwear': [
+                    { id: 'k-top-1', variety: 'Variety 1', name: 'Cotton Polo with Bowtie', price: 899, icon: '👕', image: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?w=600&auto=format&fit=crop&q=80', desc: 'Breathable pique cotton with detachable bowtie.', colors: ['#1e3a8a', '#800020', '#facc15'] },
+                    { id: 'k-top-2', variety: 'Variety 2', name: 'Dinosaur Hooded T-Shirt', price: 749, icon: '🦖', image: 'https://images.unsplash.com/photo-1503944583220-79d8926ad5e2?w=600&auto=format&fit=crop&q=80', desc: 'Soft bio-wash organic cotton with fun 3D crest.', colors: ['#15803d', '#3b82f6', '#ef4444'] },
+                    { id: 'k-top-3', variety: 'Variety 3', name: 'Festive Silk Kurta Set', price: 1199, icon: '👘', image: 'https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?w=600&auto=format&fit=crop&q=80', desc: 'Ethnic festive Kurta with self-texture golden weave.', colors: ['#800020', '#f59e0b', '#FFFDD0'] }
+                ],
+                'Bottomwear': [
+                    { id: 'k-bot-1', variety: 'Variety 1', name: 'Elastic Twill Chino Shorts', price: 699, icon: '🩳', image: 'https://images.unsplash.com/photo-1596870230751-ebdfce98ec42?w=600&auto=format&fit=crop&q=80', desc: 'Durable twill shorts with elastic rib waistband.', colors: ['#d4b996', '#1e293b', '#E4717A'] },
+                    { id: 'k-bot-2', variety: 'Variety 2', name: 'Stretch Denim Joggers', price: 899, icon: '👖', image: 'https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=600&auto=format&fit=crop&q=80', desc: 'Knit denim joggers with reinforced knee patches.', colors: ['#1e3a8a', '#475569'] },
+                    { id: 'k-bot-3', variety: 'Variety 3', name: 'Printed Lounge Pyjama', price: 599, icon: '🩳', image: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=600&auto=format&fit=crop&q=80', desc: 'Night & lounge cotton bottoms with cute cartoon prints.', colors: ['#fbcfe8', '#bae6fd'] }
+                ],
+                'Outerwear': [
+                    { id: 'k-out-1', variety: 'Variety 1', name: 'Kids Quilted Puffer Vest', price: 1399, icon: '🦺', image: 'https://images.unsplash.com/photo-1514090458221-65bb69cf63e6?w=600&auto=format&fit=crop&q=80', desc: 'Windproof lightweight insulated vest jacket.', colors: ['#E4717A', '#1e3a8a', '#facc15'] },
+                    { id: 'k-out-2', variety: 'Variety 2', name: 'Fleece Varsity Bomber', price: 1599, icon: '🧥', image: 'https://images.unsplash.com/photo-1471286174890-9c112ffca564?w=600&auto=format&fit=crop&q=80', desc: 'Retro college jacket with snap buttons and striped trim.', colors: ['#800020', '#1e3a8a', '#111827'] },
+                    { id: 'k-out-3', variety: 'Variety 3', name: 'Animal Ears Windbreaker', price: 1199, icon: '🧥', image: 'https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=600&auto=format&fit=crop&q=80', desc: 'Waterproof hood with playful 3D animal ears.', colors: ['#f59e0b', '#38bdf8', '#E4717A'] }
+                ],
+                'Footwear': [
+                    { id: 'k-foot-1', variety: 'Variety 1', name: 'LED Light-Up Sneakers', price: 1499, icon: '👟', image: 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=600&auto=format&fit=crop&q=80', desc: 'Shock-absorbing transparent sole with dynamic LEDs.', colors: ['#38bdf8', '#E4717A', '#ffffff'] },
+                    { id: 'k-foot-2', variety: 'Variety 2', name: 'Velcro Party Loafers', price: 1299, icon: '👞', image: 'https://images.unsplash.com/photo-1533867617858-e7b97e060509?w=600&auto=format&fit=crop&q=80', desc: 'Easy slip-on formal party loafers for kids.', colors: ['#800020', '#111827', '#854d0e'] },
+                    { id: 'k-foot-3', variety: 'Variety 3', name: 'Comfort Grip Sport Sandals', price: 799, icon: '👡', image: 'https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=600&auto=format&fit=crop&q=80', desc: 'Water-resistant quick dry straps with anti-skid bottom.', colors: ['#ef4444', '#1e3a8a', '#10b981'] }
+                ],
+                'Accessories': [
+                    { id: 'k-acc-1', variety: 'Variety 1', name: 'Cartoon Digital LED Watch', price: 499, icon: '⌚', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=80', desc: 'Waterproof silicone watch with flashing time display.', colors: ['#E4717A', '#38bdf8', '#800020'] },
+                    { id: 'k-acc-2', variety: 'Variety 2', name: 'Junior Plaid Bowtie Set', price: 449, icon: '👔', image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&auto=format&fit=crop&q=80', desc: 'Adjustable clip-on elastic suspenders and bowtie.', colors: ['#800020', '#1e3a8a', '#000000'] },
+                    { id: 'k-acc-3', variety: 'Variety 3', name: 'Dino Character Mini Bag', price: 899, icon: '🎒', image: 'https://images.unsplash.com/photo-1546938576-6e6a64f317cc?w=600&auto=format&fit=crop&q=80', desc: 'Lightweight plush bag with safety leash strap.', colors: ['#10b981', '#f59e0b'] }
+                ]
+            }
+        };
+
+        const CLOTHING_TYPES_LIST = ['Topwear', 'Bottomwear', 'Outerwear', 'Footwear', 'Accessories'];
+        const ADMIN_PIN = 'VL_0788';
+        const SYNC_STORAGE_KEY = 'smart_trial_ephemeral_sync';
+        const TAB_ID = 'TAB-' + Math.random().toString(36).slice(2, 9);
+        const DEFAULT_SMS_CONFIG = {
+            enabled: true,
+            provider: 'fast2sms',
+            phone: '',
+            apiKey: '',
+            twilioSid: '',
+            twilioFrom: '',
+            webhookUrl: '',
+            hasApiKey: false,
+            maskedApiKey: ''
+        };
+
+        const playAlertChime = () => {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.35);
+            } catch (e) {}
+        };
+
+        const normalizeRoom = (r) => {
+            const safePir = (r && r.pir) ? r.pir : {
+                motionDetected: r && r.status ? r.status === 'OCCUPIED' : null,
+                inputState: r && r.radar ? (r.radar.inputState || 'Awaiting PIR Sensor Signal...') : 'Awaiting PIR Sensor Signal...',
+                sensorType: 'HC-SR501 PIR Motion Sensor',
+                gpioPin: 'ESP32 GPIO 4',
+                triggerCount: r && r.triggerCount ? r.triggerCount : 0
+            };
+            return {
+                id: r.id,
+                name: (r.name || ('Trial Room 0' + r.id)).replace('Fitting Room', 'Trial Room'),
+                status: r.status !== undefined ? r.status : null,
+                occupiedFrom: r.occupiedFrom || null,
+                lastSignalAt: r.lastSignalAt || null,
+                elapsedSeconds: Number(r.elapsedSeconds || 0),
+                pir: {
+                    motionDetected: safePir.motionDetected !== undefined ? safePir.motionDetected : null,
+                    inputState: safePir.inputState || 'Awaiting PIR Sensor Signal...',
+                    sensorType: safePir.sensorType || 'HC-SR501 PIR Motion Sensor',
+                    gpioPin: safePir.gpioPin || 'ESP32 GPIO 4',
+                    triggerCount: Number(safePir.triggerCount || 0)
+                }
+            };
+        };
+
+        function App() {
+            // Starts at Trial Room selection ('user-room') before Category selection (Men, Women, Kids)
+            const [view, setView] = useState('user-room');
+            const [currentCategory, setCurrentCategory] = useState('');
+            const [currentType, setCurrentType] = useState('Topwear');
+            const [cart, setCart] = useState([]);
+            const [selectedSizes, setSelectedSizes] = useState({});
+            const [selectedColors, setSelectedColors] = useState({});
+            const [modal, setModal] = useState({ isOpen: false, title: '', message: '', showSendNow: false });
+
+            // Trial Room state (automatically set on QR scan ?room=1..3, otherwise selected on first screen)
+            const [assignedRoom, setAssignedRoom] = useState(null);
+            const [isCustomerQrMode, setIsCustomerQrMode] = useState(false);
+
+            // Admin PIN Authentication state
+            const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
+            const [isAdminPinModalOpen, setIsAdminPinModalOpen] = useState(false);
+            const [pinInput, setPinInput] = useState('');
+            const [pinError, setPinError] = useState('');
+            const [showPin, setShowPin] = useState(false);
+
+            // Backend connection: '' when served via HTTP/HTTPS, or 'http://localhost:8000' if discovered from file://
+            const isHttpOrigin = typeof window !== 'undefined' && (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+            const [serverBaseUrl, setServerBaseUrl] = useState(isHttpOrigin ? '' : null);
+            const [serverLanUrl, setServerLanUrl] = useState('');
+            const [backendMode, setBackendMode] = useState(isHttpOrigin ? 'connecting' : 'standalone');
+            const hasLoadedServerSmsRef = useRef(false);
+            const channelRef = useRef(null);
+            const lastSyncTsRef = useRef(0);
+            const lastMutationTsRef = useRef(0);
+
+            // Mobile SMS Gateway configuration & dispatch logs (Admin Panel)
+            const [smsConfig, setSmsConfig] = useState(() => {
+                try {
+                    const saved = localStorage.getItem('smart_trial_sms_config');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && typeof parsed === 'object') {
+                            return { ...DEFAULT_SMS_CONFIG, ...parsed, apiKey: '', maskedApiKey: '', hasApiKey: false };
+                        }
+                    }
+                } catch(e) {}
+                return { ...DEFAULT_SMS_CONFIG };
+            });
+            const [smsLogs, setSmsLogs] = useState([]);
+
+            useEffect(() => {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const r = params.get('room');
+                    if (r && [1, 2, 3].includes(Number(r))) {
+                        setAssignedRoom(Number(r));
+                        setIsCustomerQrMode(true);
+                        setView('user-category'); // QR scan skips room choice & locks into Customer Interface
+                    }
+                } catch(e) {}
+            }, []);
+
+            // Three Trial Rooms start with NO status (status: null) until PIR motion sensor sends update signal
+            const [rooms, setRooms] = useState([
+                normalizeRoom({ id: 1, name: 'Trial Room 01', status: null }),
+                normalizeRoom({ id: 2, name: 'Trial Room 02', status: null }),
+                normalizeRoom({ id: 3, name: 'Trial Room 03', status: null })
+            ]);
+
+            // Ephemeral Assistance & Exchange/Return Requests Queue starts EMPTY until real customer/sensor alert
+            const [requests, setRequests] = useState([]);
+
+            // Refs to keep multi-tab & async submissions consistent without stale closures
+            const roomsRef = useRef(rooms);
+            const requestsRef = useRef(requests);
+            const smsLogsRef = useRef(smsLogs);
+            const cartRef = useRef(cart);
+            useEffect(() => { roomsRef.current = rooms; }, [rooms]);
+            useEffect(() => { requestsRef.current = requests; }, [requests]);
+            useEffect(() => { smsLogsRef.current = smsLogs; }, [smsLogs]);
+            useEffect(() => { cartRef.current = cart; }, [cart]);
+
+            const publishEphemeralSync = (nextRooms, nextRequests, nextSmsLogs) => {
+                const ts = Math.max(Date.now(), lastSyncTsRef.current + 1);
+                lastSyncTsRef.current = ts;
+                const hasLiveActivity = (nextRequests && nextRequests.length > 0) ||
+                    (nextSmsLogs && nextSmsLogs.length > 0) ||
+                    (nextRooms && nextRooms.some(r => r.status !== null));
+
+                const payload = {
+                    senderId: TAB_ID,
+                    updatedAt: ts,
+                    rooms: nextRooms,
+                    requests: nextRequests,
+                    smsLogs: nextSmsLogs
+                };
+
+                try {
+                    if (hasLiveActivity) {
+                        localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(payload));
+                    } else {
+                        localStorage.removeItem(SYNC_STORAGE_KEY);
+                    }
+                } catch(e) {}
+
+                try {
+                    if (channelRef.current) {
+                        channelRef.current.postMessage({ type: 'STATE_SYNC', ...payload });
+                    }
+                } catch(e) {}
+            };
+
+            const applyIncomingSync = (payload) => {
+                if (!payload || payload.senderId === TAB_ID) return;
+                if (payload.updatedAt && payload.updatedAt <= lastSyncTsRef.current) return;
+                if (payload.updatedAt) lastSyncTsRef.current = payload.updatedAt;
+                if (Array.isArray(payload.rooms)) setRooms(payload.rooms.map(normalizeRoom));
+                if (Array.isArray(payload.requests)) {
+                    if (payload.requests.length > requestsRef.current.length) {
+                        playAlertChime();
+                    }
+                    setRequests(payload.requests);
+                }
+                if (Array.isArray(payload.smsLogs)) setSmsLogs(payload.smsLogs);
+            };
+
+            // Cross-tab ephemeral sync for standalone browser tabs (e.g. Simulate Scan / multi-tab file://)
+            useEffect(() => {
+                if (serverBaseUrl !== null) return;
+                try {
+                    const savedRaw = localStorage.getItem(SYNC_STORAGE_KEY);
+                    if (savedRaw) {
+                        const parsed = JSON.parse(savedRaw);
+                        if (parsed && (Date.now() - (parsed.updatedAt || 0)) < 120000) {
+                            applyIncomingSync(parsed);
+                        } else {
+                            localStorage.removeItem(SYNC_STORAGE_KEY);
+                        }
+                    }
+                } catch(e) {}
+
+                try {
+                    if (typeof BroadcastChannel !== 'undefined') {
+                        channelRef.current = new BroadcastChannel('smart_trial_channel');
+                        channelRef.current.onmessage = (ev) => {
+                            if (ev && ev.data && ev.data.type === 'STATE_SYNC') {
+                                applyIncomingSync(ev.data);
+                            }
+                        };
+                    }
+                } catch(e) {}
+
+                const onStorage = (e) => {
+                    if (e.key === SYNC_STORAGE_KEY) {
+                        if (!e.newValue) {
+                            setRooms([
+                                normalizeRoom({ id: 1, name: 'Trial Room 01', status: null }),
+                                normalizeRoom({ id: 2, name: 'Trial Room 02', status: null }),
+                                normalizeRoom({ id: 3, name: 'Trial Room 03', status: null })
+                            ]);
+                            setRequests([]);
+                            setSmsLogs([]);
+                            return;
+                        }
+                        try {
+                            applyIncomingSync(JSON.parse(e.newValue));
+                        } catch(err) {}
+                    }
+                };
+                window.addEventListener('storage', onStorage);
+
+                // Fallback interval for browsers that restrict storage events on file:// URLs
+                const tabPoll = setInterval(() => {
+                    if (serverBaseUrl !== null) return;
+                    try {
+                        const raw = localStorage.getItem(SYNC_STORAGE_KEY);
+                        if (raw) {
+                            const parsed = JSON.parse(raw);
+                            if (parsed && (parsed.updatedAt || 0) > lastSyncTsRef.current) {
+                                applyIncomingSync(parsed);
+                            }
+                        }
+                    } catch(e) {}
+                }, 1000);
+
+                return () => {
+                    window.removeEventListener('storage', onStorage);
+                    clearInterval(tabPoll);
+                    if (channelRef.current) {
+                        try { channelRef.current.close(); } catch(e) {}
+                    }
+                };
+            }, [serverBaseUrl]);
+
+            // Auto-probe localhost:8000 once if opened directly via file:// so file:// Admin still syncs with server.py if running
+            const probeLocalServer = async () => {
+                try {
+                    const res = await fetch('http://localhost:8000/api/state');
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.serverVersion === 'pir-sms-v2') {
+                            setServerBaseUrl('http://localhost:8000');
+                            setBackendMode('connected');
+                            return true;
+                        }
+                        setBackendMode('outdated');
+                    }
+                } catch(e) {}
+                return false;
+            };
+
+            useEffect(() => {
+                if (!isHttpOrigin) {
+                    probeLocalServer();
+                }
+            }, [isHttpOrigin]);
+
+            // Live elapsed timer for occupied rooms
+            useEffect(() => {
+                const timer = setInterval(() => {
+                    setRooms(prev => prev.map(r => {
+                        if (r.status === 'OCCUPIED') {
+                            return { ...r, elapsedSeconds: (r.elapsedSeconds || 0) + 1 };
+                        }
+                        return r;
+                    }));
+                }, 1000);
+                return () => clearInterval(timer);
+            }, []);
+
+            // Poll server.py for real ESP32 PIR signals, mobile QR requests & SMS logs when connected
+            useEffect(() => {
+                if (serverBaseUrl === null) return;
+                const syncState = async () => {
+                    try {
+                        const res = await fetch(`${serverBaseUrl}/api/state`);
+                        if (!res.ok) {
+                            setBackendMode('unreachable');
+                            return;
+                        }
+                        const data = await res.json();
+                        if (data.serverVersion !== 'pir-sms-v2') {
+                            setBackendMode('outdated');
+                            return;
+                        }
+                        setBackendMode('connected');
+                        if (data.lanUrl) setServerLanUrl(data.lanUrl);
+                        if (Date.now() - lastMutationTsRef.current < 1500) {
+                            // Skip replacing state right in the middle of an in-flight local POST
+                        } else {
+                            if (Array.isArray(data.rooms)) setRooms(data.rooms.map(normalizeRoom));
+                            if (Array.isArray(data.requests)) {
+                                if (data.requests.length > requestsRef.current.length) {
+                                    playAlertChime();
+                                }
+                                setRequests(data.requests);
+                            }
+                            if (Array.isArray(data.smsLogs)) setSmsLogs(data.smsLogs);
+                        }
+                        if (data.smsConfig) {
+                            if (!hasLoadedServerSmsRef.current) {
+                                hasLoadedServerSmsRef.current = true;
+                                setSmsConfig(prev => ({
+                                    ...DEFAULT_SMS_CONFIG,
+                                    ...prev,
+                                    hasApiKey: Boolean(data.smsConfig.hasApiKey),
+                                    maskedApiKey: data.smsConfig.maskedApiKey || '',
+                                    enabled: Boolean(data.smsConfig.enabled !== undefined ? data.smsConfig.enabled : prev.enabled),
+                                    phone: data.smsConfig.phone || prev.phone || '',
+                                    provider: data.smsConfig.provider || prev.provider || 'fast2sms',
+                                    twilioSid: data.smsConfig.twilioSid || prev.twilioSid || '',
+                                    twilioFrom: data.smsConfig.twilioFrom || prev.twilioFrom || '',
+                                    webhookUrl: data.smsConfig.webhookUrl || prev.webhookUrl || ''
+                                }));
+                            } else {
+                                setSmsConfig(prev => ({
+                                    ...prev,
+                                    hasApiKey: Boolean(data.smsConfig.hasApiKey),
+                                    maskedApiKey: data.smsConfig.maskedApiKey || ''
+                                }));
+                            }
+                        }
+                    } catch(e) {
+                        setBackendMode('unreachable');
+                    }
+                };
+                syncState();
+                const poll = setInterval(syncState, 1500);
+                return () => clearInterval(poll);
+            }, [serverBaseUrl]);
+
+            const showPopup = (title, message, showSendNow = false) => {
+                setModal({ isOpen: true, title, message, showSendNow });
+            };
+
+            const closePopup = () => {
+                setModal({ isOpen: false, title: '', message: '', showSendNow: false });
+            };
+
+            const selectRoom = (roomId) => {
+                if (assignedRoom && assignedRoom !== roomId) {
+                    setCart([]);
+                    cartRef.current = [];
+                }
+                setAssignedRoom(roomId);
+                setView('user-category');
+            };
+
+            const selectCategory = (cat) => {
+                setCurrentCategory(cat);
+                setCurrentType('Topwear');
+                setView('user-store');
+            };
+
+            const dispatchAssistanceRequest = async (roomNum, details) => {
+                lastMutationTsRef.current = Date.now();
+                const reqId = 'REQ-' + Math.floor(100 + Math.random() * 900);
+                const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const roomName = `Trial Room 0${roomNum}`;
+                const newReq = { id: reqId, room: roomName, time: nowStr, details };
+                const smsText = `[Smart Trial Room] ASSISTANCE ALERT (${reqId}) - ${roomName}: ${details} [${nowStr}]`;
+
+                if (serverBaseUrl !== null) {
+                    const optimisticReqs = [newReq, ...requestsRef.current];
+                    setRequests(optimisticReqs);
+                    try {
+                        const res = await fetch(`${serverBaseUrl}/api/requests`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(newReq)
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            const finalReq = data.request || newReq;
+                            const nextReqs = [finalReq, ...requestsRef.current.filter(r => r.id !== reqId && r.id !== finalReq.id)];
+                            const nextLogs = data.sms ? [data.sms, ...smsLogsRef.current] : smsLogsRef.current;
+                            setRequests(nextReqs);
+                            setSmsLogs(nextLogs);
+                            publishEphemeralSync(roomsRef.current, nextReqs, nextLogs);
+                            return data.sms;
+                        }
+                    } catch(e) {}
+                }
+
+                // Standalone / multi-tab cross-sync dispatch
+                const nextReqs = [newReq, ...requestsRef.current];
+                const localSms = {
+                    id: 'SMS-' + (smsLogsRef.current.length + 1),
+                    reqId,
+                    room: roomName,
+                    time: nowStr,
+                    phone: smsConfig.phone || 'Not configured',
+                    provider: smsConfig.provider,
+                    status: 'LOCAL_ONLY',
+                    detail: smsConfig.phone
+                        ? 'Run "python server.py" to send live carrier SMS automatically (or tap Device SMS).'
+                        : 'Set your Mobile Number & SMS Gateway in Admin Panel -> Mobile SMS Alert Gateway.',
+                    preview: smsText
+                };
+                const nextLogs = [localSms, ...smsLogsRef.current];
+                setRequests(nextReqs);
+                setSmsLogs(nextLogs);
+                publishEphemeralSync(roomsRef.current, nextReqs, nextLogs);
+                return localSms;
+            };
+
+            const handleHelpClick = async () => {
+                if (!assignedRoom) {
+                    showPopup(
+                        'Select Trial Room First',
+                        'Please choose Trial Room 01, 02, or 03 first so our store associate knows which room needs assistance.'
+                    );
+                    return;
+                }
+                const smsInfo = await dispatchAssistanceRequest(
+                    assignedRoom,
+                    `Customer pressed Help button inside Trial Room 0${assignedRoom}.`
+                );
+                const smsNote = smsInfo && smsInfo.status === 'SENT'
+                    ? ` Mobile SMS sent directly to ${smsInfo.phone}!`
+                    : (smsConfig.phone
+                        ? ` Staff notified on Admin Dashboard (SMS status: ${smsInfo ? smsInfo.status : 'queued'} for ${smsConfig.phone}).`
+                        : ' Staff notified on Admin Dashboard (Configure your Mobile Number in Admin Panel for direct SMS alerts).');
+                showPopup(
+                    'Help Request Dispatched 🛎️',
+                    `Your assistance request for Trial Room 0${assignedRoom} has been sent to Admin Dashboard.${smsNote}`
+                );
+            };
+
+            const addRequestItem = (item, size, color, actionType) => {
+                if (cartRef.current.length >= 5) {
+                    showPopup('Request Limit Reached', 'You can add up to 5 Exchange or Return items in one request.');
+                    return;
+                }
+
+                const newItem = {
+                    cartId: Date.now() + Math.random(),
+                    actionType: actionType, // 'Exchange' or 'Return'
+                    name: `${item.name} (${item.variety})`,
+                    icon: item.icon,
+                    image: item.image,
+                    price: item.price,
+                    size: size || 'M',
+                    color: color || item.colors[0]
+                };
+
+                const nextCart = [...cartRef.current, newItem];
+                cartRef.current = nextCart;
+                setCart(nextCart);
+                showPopup(
+                    `Added for ${actionType}! ${actionType === 'Exchange' ? '🔄' : '↩️'}`,
+                    `${newItem.name} [Size: ${newItem.size}] added for Trial Room 0${assignedRoom || 1}. Tap "Send Request Now" to alert Admin & SMS right away, or add more items.`,
+                    true
+                );
+            };
+
+            const removeFromCart = (cartId) => {
+                const nextCart = cartRef.current.filter(i => i.cartId !== cartId);
+                cartRef.current = nextCart;
+                setCart(nextCart);
+            };
+
+            const submitCartRequest = async (itemsOverride) => {
+                const itemsToSend = Array.isArray(itemsOverride) ? itemsOverride : cartRef.current;
+                if (itemsToSend.length === 0) {
+                    showPopup('Request Tray Empty', 'Please tap "Exchange" or "Return" on at least one garment above.');
+                    return;
+                }
+
+                const activeRoom = assignedRoom || 1;
+                const itemsSummary = itemsToSend
+                    .map(i => `[${i.actionType.toUpperCase()}] ${i.name} (Size: ${i.size})`)
+                    .join(' | ');
+
+                const smsInfo = await dispatchAssistanceRequest(
+                    activeRoom,
+                    `Exchange / Return Request: ${itemsSummary}`
+                );
+                cartRef.current = [];
+                setCart([]);
+                const smsNote = smsInfo && smsInfo.status === 'SENT'
+                    ? ` Mobile SMS sent directly to ${smsInfo.phone}!`
+                    : (smsConfig.phone ? ` (SMS gateway status: ${smsInfo ? smsInfo.status : 'LOCAL_ONLY'}).` : '');
+                showPopup(
+                    'Exchange / Return Request Sent! 🚀',
+                    `Request delivered to Admin Dashboard for Trial Room 0${activeRoom}.${smsNote}`
+                );
+            };
+
+            const openAdminLogin = () => {
+                setPinInput('');
+                setPinError('');
+                setShowPin(false);
+                setIsAdminPinModalOpen(true);
+            };
+
+            const handleAdminPinSubmit = (e) => {
+                e.preventDefault();
+                const entered = (pinInput || '').trim();
+                if (entered === ADMIN_PIN) {
+                    setIsAdminAuthenticated(true);
+                    setIsAdminPinModalOpen(false);
+                    setPinInput('');
+                    setPinError('');
+                    setView('server-interface');
+                } else if (entered.toUpperCase() === ADMIN_PIN) {
+                    setPinError('❌ Check Caps Lock: Letters must be UPPERCASE (VL_0788).');
+                } else {
+                    setPinError('❌ Invalid Admin PIN. Please try again.');
+                }
+            };
+
+            const exitAdminView = () => {
+                setIsAdminAuthenticated(false);
+                setView(isCustomerQrMode ? 'user-category' : 'user-room');
+            };
+
+            // RESOLVED ACTION: Wipes customer data permanently from storage
+            const handleResolveRequest = async (reqId) => {
+                lastMutationTsRef.current = Date.now();
+                if (serverBaseUrl !== null) {
+                    try {
+                        await fetch(`${serverBaseUrl}/api/requests/resolve`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ id: reqId })
+                        });
+                    } catch(e) {}
+                }
+                const nextReqs = requestsRef.current.filter(r => r.id !== reqId);
+                const nextLogs = smsLogsRef.current.map(log => log.reqId === reqId
+                    ? { ...log, preview: '[Customer request resolved & details purged for privacy]' }
+                    : log
+                );
+                setRequests(nextReqs);
+                setSmsLogs(nextLogs);
+                cartRef.current = [];
+                setCart([]);
+                publishEphemeralSync(roomsRef.current, nextReqs, nextLogs);
+                showPopup(
+                    'Request Resolved & Data Purged 🔒',
+                    `Request ${reqId} marked as RESOLVED. Customer request details have been permanently deleted from storage to preserve privacy.`
+                );
+            };
+
+            // PIR Motion Detection Sensor update (real hardware signal simulation / server sync)
+            const handlePirSignal = async (roomId, motionState) => {
+                lastMutationTsRef.current = Date.now();
+                if (serverBaseUrl !== null && backendMode !== 'outdated') {
+                    try {
+                        const bodyPayload = motionState === null
+                            ? { roomId, status: 'AWAITING' }
+                            : { roomId, motion: motionState };
+                        const res = await fetch(`${serverBaseUrl}/api/pir-trigger`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(bodyPayload)
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (Array.isArray(data.rooms)) {
+                                const normalized = data.rooms.map(normalizeRoom);
+                                setRooms(normalized);
+                                publishEphemeralSync(normalized, requestsRef.current, smsLogsRef.current);
+                            }
+                            return;
+                        }
+                    } catch(e) {}
+                }
+
+                const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const nextRooms = roomsRef.current.map(r => {
+                    if (r.id !== roomId) return r;
+                    if (motionState === null) {
+                        return normalizeRoom({ id: r.id, name: r.name, status: null });
+                    }
+                    const currentPir = r.pir || { triggerCount: 0 };
+                    const nextTriggers = motionState ? Number(currentPir.triggerCount || 0) + 1 : Number(currentPir.triggerCount || 0);
+                    return {
+                        ...r,
+                        status: motionState ? 'OCCUPIED' : 'UNOCCUPIED',
+                        occupiedFrom: motionState ? (r.occupiedFrom || nowTime) : null,
+                        lastSignalAt: nowTime,
+                        elapsedSeconds: motionState && r.status === 'OCCUPIED' ? (r.elapsedSeconds || 0) : 0,
+                        pir: {
+                            ...currentPir,
+                            sensorType: currentPir.sensorType || 'HC-SR501 PIR Motion Sensor',
+                            gpioPin: currentPir.gpioPin || 'ESP32 GPIO 4',
+                            motionDetected: motionState,
+                            inputState: motionState ? 'HIGH (3.3V - Motion Detected)' : 'LOW (0V - No Motion / Clear)',
+                            triggerCount: nextTriggers
+                        }
+                    };
+                });
+                setRooms(nextRooms);
+                publishEphemeralSync(nextRooms, requestsRef.current, smsLogsRef.current);
+            };
+
+            const handleSaveSmsConfig = async (e) => {
+                e.preventDefault();
+                const safePhone = (smsConfig.phone || '').trim();
+                const safeProvider = smsConfig.provider || 'fast2sms';
+                try {
+                    const toStore = { ...DEFAULT_SMS_CONFIG, ...smsConfig, phone: safePhone, provider: safeProvider, apiKey: '', maskedApiKey: '' };
+                    localStorage.setItem('smart_trial_sms_config', JSON.stringify(toStore));
+                } catch(e) {}
+
+                if (serverBaseUrl !== null) {
+                    try {
+                        const res = await fetch(`${serverBaseUrl}/api/sms-config`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ ...smsConfig, phone: safePhone, provider: safeProvider, enabled: Boolean(smsConfig.enabled), pin: ADMIN_PIN })
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.smsConfig) {
+                                setSmsConfig(prev => ({
+                                    ...DEFAULT_SMS_CONFIG,
+                                    ...prev,
+                                    ...data.smsConfig,
+                                    apiKey: ''
+                                }));
+                            }
+                            showPopup('Mobile SMS Gateway Saved 📱', `Direct SMS alerts active! Any customer request will automatically go to ${safePhone || '(enter number)'} via ${safeProvider.toUpperCase()} AND appear on Admin Dashboard.`);
+                            return;
+                        }
+                    } catch(e) {}
+                }
+
+                showPopup(
+                    'SMS Settings Saved Locally 📱',
+                    `Saved target number (${safePhone || 'not set'}). Start "python server.py" (via run.bat) so backend sends real carrier SMS automatically.`
+                );
+            };
+
+            const handleSendTestSms = async () => {
+                const safePhone = (smsConfig.phone || '').trim();
+                if (!safePhone) {
+                    showPopup('Phone Number Missing', 'Please enter your mobile number first, then tap Send Test SMS.');
+                    return;
+                }
+                if (serverBaseUrl !== null) {
+                    try {
+                        await fetch(`${serverBaseUrl}/api/sms-config`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ ...smsConfig, phone: safePhone, enabled: true, pin: ADMIN_PIN })
+                        });
+                        const res = await fetch(`${serverBaseUrl}/api/sms-test`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ pin: ADMIN_PIN })
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (Array.isArray(data.smsLogs)) setSmsLogs(data.smsLogs);
+                            const status = data.sms && data.sms.status;
+                            showPopup(
+                                status === 'SENT' ? 'Test SMS Sent! ✅' : 'SMS Gateway Response ⚠️',
+                                data.sms ? `${data.sms.status}: ${data.sms.detail}` : 'Completed.'
+                            );
+                            return;
+                        }
+                    } catch(e) {}
+                }
+                showPopup(
+                    'Run Python Server for Live SMS',
+                    'Start "python server.py" (or run.bat), then tap "Check Local Server" above to dispatch real carrier SMS.'
+                );
+            };
+
+            const activeSensorCount = rooms.filter(r => r.status !== null).length;
+            const occupiedCount = rooms.filter(r => r.status === 'OCCUPIED').length;
+            const currentVarieties = (CLOTHING_INVENTORY[currentCategory] && CLOTHING_INVENTORY[currentCategory][currentType]) || [];
+
+            return (
+                <div>
+                    {/* Header */}
+                    <header>
+                        <div className="header-left">
+                            {view === 'user-category' && !isCustomerQrMode && (
+                                <button className="back-btn" onClick={() => setView('user-room')}>
+                                    ← Rooms
+                                </button>
+                            )}
+                            {view === 'user-store' && (
+                                <button className="back-btn" onClick={() => setView('user-category')}>
+                                    ← Categories
+                                </button>
+                            )}
+                            {view === 'server-interface' && isAdminAuthenticated && (
+                                <button className="back-btn" onClick={exitAdminView}>
+                                    ← Customer View
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="header-center">
+                            <h1>Virtual Clothing Store & Trial Room</h1>
+                            <div className="header-subtitle">
+                                Privacy-Preserving Smart Fitting Room System (Dr. AIT - 22ECM506)
+                            </div>
+                        </div>
+
+                        <div className="header-right">
+                            {/* Show selected Trial Room badge whenever a room has been selected */}
+                            {assignedRoom && view !== 'server-interface' && view !== 'user-room' && (
+                                <div style={{
+                                    background: 'rgba(255, 253, 208, 0.2)',
+                                    border: '1px solid var(--cream)',
+                                    padding: '0.4rem 0.8rem',
+                                    borderRadius: '6px',
+                                    fontSize: '0.85rem',
+                                    fontWeight: 'bold',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '6px'
+                                }}>
+                                    <span>📍 Trial Room 0{assignedRoom}</span>
+                                </div>
+                            )}
+
+                            {view !== 'server-interface' ? (
+                                <>
+                                    <button className="help-btn" onClick={handleHelpClick} title="Need assistance from store associate?">
+                                        <span>🛎️ Help</span>
+                                    </button>
+
+                                    {!isCustomerQrMode && (
+                                        <button
+                                            className="server-desk-btn"
+                                            onClick={openAdminLogin}
+                                            title="Admin Login (PIN Protected)"
+                                        >
+                                            <span>🔐 Admin Login{requests.length > 0 ? ` (${requests.length})` : ''}</span>
+                                        </button>
+                                    )}
+                                </>
+                            ) : (
+                                <button className="server-desk-btn" onClick={exitAdminView}>
+                                    🔒 Lock & Exit Admin
+                                </button>
+                            )}
+                        </div>
+                    </header>
+
+                    <div className="container">
+                        {/* ========================================================
+                            USER INTERFACE 0: THREE TRIAL ROOM SELECTION (BEFORE CATEGORIES)
+                           ======================================================== */}
+                        {view === 'user-room' && (
+                            <div>
+                                <div className="category-intro">
+                                    <h2>Select Your Trial Room</h2>
+                                    <p>Please choose your Trial Room before selecting Men, Women, or Kids</p>
+                                </div>
+
+                                <div className="room-select-grid">
+                                    {rooms.map(room => (
+                                        <div
+                                            key={room.id}
+                                            className="room-select-card"
+                                            onClick={() => selectRoom(room.id)}
+                                        >
+                                            <div className="animated-avatar" style={{ fontSize: '4.5rem', marginBottom: '0.2rem' }}>
+                                                🚪
+                                            </div>
+                                            <h2 style={{ fontSize: '1.55rem' }}>{room.name}</h2>
+                                            <p className="room-card-hint">
+                                                Tap to browse Men, Women & Kids inside Room 0{room.id}
+                                            </p>
+                                            <span className="room-select-cta">
+                                                Enter Trial Room 0{room.id} ➔
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* ========================================================
+                            USER INTERFACE 1: CATEGORY SELECTION (MEN, WOMEN, KIDS)
+                           ======================================================== */}
+                        {view === 'user-category' && (
+                            <div>
+                                <div className="category-intro">
+                                    <h2>Select Your Category</h2>
+                                    <p>
+                                        Active Space: <strong>Trial Room 0{assignedRoom || 1}</strong> • Choose Men, Women, or Kids to continue
+                                    </p>
+                                </div>
+
+                                <div id="category-view">
+                                    <div className="category-card" onClick={() => selectCategory('Men')}>
+                                        <div className="animated-avatar">👨🏻</div>
+                                        <h2>Men</h2>
+                                        <p style={{ marginTop: '8px', fontSize: '0.85rem', opacity: 0.8 }}>
+                                            5 Types • 3 to 4 Varieties
+                                        </p>
+                                    </div>
+
+                                    <div className="category-card" onClick={() => selectCategory('Women')}>
+                                        <div className="animated-avatar">👩🏻</div>
+                                        <h2>Women</h2>
+                                        <p style={{ marginTop: '8px', fontSize: '0.85rem', opacity: 0.8 }}>
+                                            5 Types • 3 to 4 Varieties
+                                        </p>
+                                    </div>
+
+                                    <div className="category-card" onClick={() => selectCategory('Kids')}>
+                                        <div className="animated-avatar">👦🏻</div>
+                                        <h2>Kids</h2>
+                                        <p style={{ marginTop: '8px', fontSize: '0.85rem', opacity: 0.8 }}>
+                                            5 Types • 3 to 4 Varieties
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* ========================================================
+                            USER INTERFACE 2: STORE VIEW WITH EXCHANGE & RETURN BUTTONS
+                           ======================================================== */}
+                        {view === 'user-store' && (
+                            <div id="store-view">
+                                {/* Left Sidebar: 5 Types */}
+                                <div className="sidebar">
+                                    <h3>{currentCategory}'s Collection</h3>
+
+                                    {CLOTHING_TYPES_LIST.map(type => (
+                                        <button
+                                            key={type}
+                                            className={`clothing-type ${currentType === type ? 'active' : ''}`}
+                                            onClick={() => setCurrentType(type)}
+                                        >
+                                            <span>{type}</span>
+                                            <span>
+                                                {type === 'Topwear' && '👕'}
+                                                {type === 'Bottomwear' && '👖'}
+                                                {type === 'Outerwear' && '🧥'}
+                                                {type === 'Footwear' && '👞'}
+                                                {type === 'Accessories' && '⌚'}
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {/* Main Content: 3-4 Varieties Grid */}
+                                <div className="main-content">
+                                    <div className="section-header">
+                                        <h2>{currentCategory} ➔ {currentType}</h2>
+                                        <span className="variety-count">{currentVarieties.length} Varieties Available</span>
+                                    </div>
+
+                                    {/* 3 to 4 Varieties Grid with Animated Clothing Images */}
+                                    <div className="variety-grid">
+                                        {currentVarieties.map(item => {
+                                            const activeColor = selectedColors[item.id] || item.colors[0];
+                                            const activeSize = selectedSizes[item.id] || 'M';
+
+                                            return (
+                                                <div key={item.id} className="variety-card">
+                                                    <span className="variety-badge">{item.variety}</span>
+
+                                                    {/* Animated Cloth Image Container */}
+                                                    <div className="product-image-container">
+                                                        <img
+                                                            src={item.image}
+                                                            alt={item.name}
+                                                            className="animated-cloth-img"
+                                                            loading="lazy"
+                                                            onError={(e) => {
+                                                                e.target.style.display = 'none';
+                                                                e.target.nextSibling.style.display = 'block';
+                                                            }}
+                                                        />
+                                                        {/* Fallback Icon */}
+                                                        <div style={{ display: 'none', fontSize: '4.5rem' }}>{item.icon}</div>
+                                                        
+                                                        {/* Shimmer light reflection sweep */}
+                                                        <div className="cloth-shimmer"></div>
+
+                                                        {/* Floating Corner Badge */}
+                                                        <div className="cloth-icon-badge" title={item.name}>
+                                                            {item.icon}
+                                                        </div>
+                                                    </div>
+
+                                                    <h4>{item.name}</h4>
+                                                    <p className="variety-desc">{item.desc}</p>
+                                                    <div className="variety-price">₹{item.price.toLocaleString('en-IN')}</div>
+
+                                                    {/* Color Selector */}
+                                                    <div className="color-chips">
+                                                        {item.colors.map(col => (
+                                                            <div
+                                                                key={col}
+                                                                className={`color-chip ${activeColor === col ? 'active' : ''}`}
+                                                                style={{ backgroundColor: col }}
+                                                                onClick={() => setSelectedColors(prev => ({ ...prev, [item.id]: col }))}
+                                                            />
+                                                        ))}
+                                                    </div>
+
+                                                    {/* Size Selector */}
+                                                    <div className="size-chips">
+                                                        {['S', 'M', 'L', 'XL'].map(sz => (
+                                                            <span
+                                                                key={sz}
+                                                                className={`size-chip ${activeSize === sz ? 'active' : ''}`}
+                                                                onClick={() => setSelectedSizes(prev => ({ ...prev, [item.id]: sz }))}
+                                                            >
+                                                                {sz}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+
+                                                    <div className="action-btn-row">
+                                                        <button
+                                                            className="btn-exchange"
+                                                            onClick={() => addRequestItem(item, activeSize, activeColor, 'Exchange')}
+                                                        >
+                                                            🔄 Exchange
+                                                        </button>
+                                                        <button
+                                                            className="btn-return"
+                                                            onClick={() => addRequestItem(item, activeSize, activeColor, 'Return')}
+                                                        >
+                                                            ↩️ Return
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+
+                                    {/* Exchange & Return Request Tray */}
+                                    <div className="cart-section">
+                                        <div className="cart-header">
+                                            <div>
+                                                <h2 style={{ fontSize: '1.25rem', color: 'var(--burgundy)' }}>
+                                                    Exchange & Return Request Tray
+                                                </h2>
+                                                <p style={{ fontSize: '0.85rem', color: '#666', marginTop: '3px' }}>
+                                                    Selected items to Exchange or Return for Trial Room 0{assignedRoom || 1}.
+                                                </p>
+                                            </div>
+
+                                            <div style={{ fontWeight: 'bold', color: 'var(--burgundy)' }}>
+                                                Requests: {cart.length} / 5
+                                            </div>
+                                        </div>
+
+                                        <div className="cart-items">
+                                            {cart.length === 0 ? (
+                                                <p style={{ color: 'gray', fontStyle: 'italic', margin: 'auto' }}>
+                                                    No items selected yet. Tap "Exchange" or "Return" on any item above.
+                                                </p>
+                                            ) : (
+                                                cart.map(item => (
+                                                    <div key={item.cartId} className="cart-item">
+                                                        <button
+                                                            className="remove-btn"
+                                                            onClick={() => removeFromCart(item.cartId)}
+                                                            title="Remove"
+                                                        >
+                                                            ×
+                                                        </button>
+                                                        <span className={`tray-action-badge ${item.actionType === 'Exchange' ? 'badge-exchange' : 'badge-return'}`}>
+                                                            {item.actionType === 'Exchange' ? '🔄 EXCHANGE' : '↩️ RETURN'}
+                                                        </span>
+                                                        <img src={item.image} alt={item.name} className="cart-thumb" />
+                                                        <div style={{ fontSize: '0.82rem', fontWeight: 'bold', color: 'var(--burgundy)', marginTop: '4px' }}>
+                                                            {item.name}
+                                                        </div>
+                                                        <div style={{ fontSize: '0.72rem', color: '#666', marginTop: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px' }}>
+                                                            <span style={{ display: 'inline-block', width: '9px', height: '9px', borderRadius: '50%', backgroundColor: item.color, border: '1px solid #999' }}></span>
+                                                            <span>Size: {item.size} • ₹{item.price}</span>
+                                                        </div>
+                                                    </div>
+                                                ))
+                                            )}
+                                        </div>
+
+                                        <div className="cart-footer">
+                                            <span style={{ fontSize: '0.85rem', color: '#555' }}>
+                                                Done selecting? Submit your request to notify store staff for Trial Room 0{assignedRoom || 1}:
+                                            </span>
+
+                                            <button
+                                                className="btn-request"
+                                                onClick={submitCartRequest}
+                                                disabled={cart.length === 0}
+                                            >
+                                                <span>🛎️ Submit Request ({cart.length})</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* ========================================================
+                            SERVER / ADMIN INTERFACE (PIN PROTECTED)
+                           ======================================================== */}
+                        {view === 'server-interface' && isAdminAuthenticated && (
+                            <div className="server-container">
+                                <div className="server-header">
+                                    <div>
+                                        <h2 style={{ fontSize: '1.65rem', color: 'var(--burgundy)' }}>
+                                            Admin Monitoring, PIR Motion Sensor & SMS Interface
+                                        </h2>
+                                        <p style={{ fontSize: '0.85rem', color: '#666', marginTop: '4px' }}>
+                                            Live hardware input from ESP32 PIR motion sensors, mobile SMS notifications, and ephemeral assistance alerts.
+                                        </p>
+                                    </div>
+
+                                    <div style={{ textAlign: 'right' }}>
+                                        <span style={{ fontSize: '0.9rem', fontWeight: 'bold', color: 'var(--burgundy)' }}>
+                                            PIR Sensor Status:
+                                        </span>
+                                        {activeSensorCount === 0 ? (
+                                            <div style={{ fontSize: '1.05rem', fontWeight: 'bold', color: '#64748b' }}>
+                                                ⏳ Awaiting Sensor Update Signals...
+                                            </div>
+                                        ) : (
+                                            <div style={{ fontSize: '1.15rem', fontWeight: 'bold', color: occupiedCount > 0 ? 'var(--red-occupied)' : 'var(--green-unoccupied)' }}>
+                                                {occupiedCount} Occupied • {activeSensorCount} of {rooms.length} Active
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="privacy-guarantee-banner">
+                                    <span>🔒</span>
+                                    <span>
+                                        <strong>Privacy Preservation Protocol:</strong> Non-optical PIR infrared detection only (no camera). Customer assistance requests remain in volatile memory only and are permanently wiped when marked <strong>Resolved</strong>.
+                                    </span>
+                                </div>
+
+                                <div style={{
+                                    padding: '0.6rem 1rem',
+                                    borderRadius: '8px',
+                                    fontSize: '0.84rem',
+                                    marginBottom: '1.2rem',
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    flexWrap: 'wrap',
+                                    gap: '0.6rem',
+                                    background: backendMode === 'connected' ? '#ecfeff' : (backendMode === 'outdated' ? '#fef2f2' : '#fffbeb'),
+                                    border: `1.5px solid ${backendMode === 'connected' ? '#67e8f9' : (backendMode === 'outdated' ? '#fca5a5' : '#fde68a')}`,
+                                    color: backendMode === 'outdated' ? '#991b1b' : '#334155'
+                                }}>
+                                    <span>
+                                        {backendMode === 'connected' && `🟢 Connected to Python Server (${serverLanUrl || 'http://localhost:8000'}): Cross-tab, Phone QR & Direct Mobile SMS API active.`}
+                                        {backendMode === 'outdated' && '⚠️ Older server.py detected on port 8000! Restart "python server.py" to enable PIR & direct Mobile SMS.'}
+                                        {backendMode === 'standalone' && 'ℹ️ Standalone Multi-Tab Mode (file://): Requests sync across browser tabs automatically. Start "python server.py" for real carrier SMS & Phone QR.'}
+                                        {(backendMode === 'connecting' || backendMode === 'unreachable') && '🟡 Attempting connection to server.py... Cross-tab & local simulation remain active.'}
+                                    </span>
+                                    {backendMode !== 'connected' && (
+                                        <button
+                                            type="button"
+                                            onClick={probeLocalServer}
+                                            style={{ background: 'var(--burgundy)', color: 'white', border: 'none', padding: '4px 10px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.78rem', fontWeight: 'bold' }}
+                                        >
+                                            🔌 Connect Local Server
+                                        </button>
+                                    )}
+                                </div>
+
+                                <h3 style={{ color: 'var(--burgundy)', marginBottom: '0.8rem' }}>
+                                    Trial Rooms & PIR Motion Detection Sensor Inputs:
+                                </h3>
+
+                                <div className="rooms-status-grid">
+                                    {rooms.map(room => {
+                                        const pir = room.pir || {
+                                            sensorType: 'HC-SR501 PIR Motion Sensor',
+                                            gpioPin: 'ESP32 GPIO 4',
+                                            inputState: 'Awaiting PIR Sensor Signal...',
+                                            triggerCount: 0
+                                        };
+                                        const roomQrUrl = (window.location.protocol === 'file:' ? window.location.href.split('?')[0] : window.location.origin + window.location.pathname) + '?room=' + room.id;
+                                        const qrTargetBase = serverLanUrl && (window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+                                            ? serverLanUrl
+                                            : (window.location.protocol === 'file:' ? 'http://localhost:8000' : window.location.origin + window.location.pathname);
+                                        const cardStateClass = room.status === 'OCCUPIED'
+                                            ? 'occupied'
+                                            : room.status === 'UNOCCUPIED'
+                                                ? 'unoccupied'
+                                                : 'pending';
+                                        const pillClass = room.status === 'OCCUPIED'
+                                            ? 'pill-red'
+                                            : room.status === 'UNOCCUPIED'
+                                                ? 'pill-green'
+                                                : 'pill-pending';
+
+                                        return (
+                                            <div
+                                                key={room.id}
+                                                className={`room-card ${cardStateClass}`}
+                                            >
+                                                <div className="room-card-top">
+                                                    <span className="room-title">{room.name}</span>
+                                                    <span className={`status-pill ${pillClass}`}>
+                                                        {room.status === 'OCCUPIED'
+                                                            ? '🔴 OCCUPIED'
+                                                            : room.status === 'UNOCCUPIED'
+                                                                ? '🟢 VACANT'
+                                                                : '⏳ AWAITING SIGNAL'}
+                                                    </span>
+                                                </div>
+
+                                                <div className="time-detail">
+                                                    {room.status === 'OCCUPIED' ? (
+                                                        <div>
+                                                            <div><strong>Motion Detected From:</strong> {room.occupiedFrom || 'Just now'}</div>
+                                                            <div style={{ marginTop: '3px', color: '#800020', fontWeight: 'bold' }}>
+                                                                Duration: {Math.floor((room.elapsedSeconds || 0) / 60)}m {(room.elapsedSeconds || 0) % 60}s
+                                                            </div>
+                                                        </div>
+                                                    ) : room.status === 'UNOCCUPIED' ? (
+                                                        <div>
+                                                            <div><strong>Status:</strong> Vacant / No Motion</div>
+                                                            <div style={{ marginTop: '3px', color: '#16a34a' }}>
+                                                                Updated At: {room.lastSignalAt || 'Just now'}
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <div>
+                                                            <div><strong>Status:</strong> Pending Hardware Signal</div>
+                                                            <div style={{ marginTop: '3px', color: '#64748b' }}>
+                                                                Waiting for PIR sensor update from ESP32...
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                <div className="radar-box">
+                                                    <div className="radar-title">📡 PIR Motion Detection Sensor Input:</div>
+                                                    <div>• Sensor: {pir.sensorType}</div>
+                                                    <div>• Pin: {pir.gpioPin}</div>
+                                                    <div>• Signal: {pir.inputState}</div>
+                                                    <div>• Triggers: {pir.triggerCount}</div>
+                                                </div>
+
+                                                {/* Static Mirror QR Code Per Room (Selects Room Number automatically & Shows User Interface Only) */}
+                                                <div className="room-qr-box">
+                                                    <div className="room-qr-title">
+                                                        <span>🪞 Room 0{room.id} Mirror QR Code</span>
+                                                    </div>
+                                                    <img
+                                                        src={`https://api.qrserver.com/v1/create-qr-code/?size=115x115&color=80-0-32&bgcolor=255-253-208&data=${encodeURIComponent(
+                                                            qrTargetBase + '?room=' + room.id
+                                                        )}`}
+                                                        alt={`Room 0${room.id} Mirror QR`}
+                                                        className="qr-code-img"
+                                                    />
+                                                    <div className="qr-scan-hint">
+                                                        Scan with phone camera to automatically open <strong>Room 0{room.id}</strong> (User Interface Only)
+                                                    </div>
+                                                    <button
+                                                        className="launch-room-btn"
+                                                        onClick={() => {
+                                                            const w = window.open(roomQrUrl, '_blank');
+                                                            if (!w) {
+                                                                setAssignedRoom(room.id);
+                                                                setIsCustomerQrMode(true);
+                                                                setIsAdminAuthenticated(false);
+                                                                setView('user-category');
+                                                            }
+                                                        }}
+                                                    >
+                                                        Simulate Scan (Open Room 0{room.id}) ➔
+                                                    </button>
+                                                </div>
+
+                                                <div className="pir-sim-row">
+                                                    <button
+                                                        className="btn-pir-motion"
+                                                        onClick={() => handlePirSignal(room.id, true)}
+                                                    >
+                                                        PIR Motion (HIGH)
+                                                    </button>
+                                                    <button
+                                                        className="btn-pir-clear"
+                                                        onClick={() => handlePirSignal(room.id, false)}
+                                                    >
+                                                        Zone Clear (LOW)
+                                                    </button>
+                                                </div>
+                                                {room.status !== null && (
+                                                    <button
+                                                        className="toggle-sensor-btn"
+                                                        style={{ background: '#64748b', marginTop: '0.45rem' }}
+                                                        onClick={() => handlePirSignal(room.id, null)}
+                                                    >
+                                                        ↺ Reset to Awaiting Signal
+                                                    </button>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                <h3 style={{ color: 'var(--burgundy)', marginBottom: '0.8rem' }}>
+                                    Active Assistance Requests:
+                                </h3>
+
+                                {requests.length === 0 ? (
+                                    <div style={{ padding: '1.8rem', textAlign: 'center', background: '#f8fafc', borderRadius: '8px', border: '1px dashed #cbd5e1' }}>
+                                        <p style={{ color: '#64748b', fontStyle: 'italic' }}>
+                                            No assistance required yet. Waiting for customer Help or Exchange / Return alerts.
+                                        </p>
+                                    </div>
+                                ) : (
+                                    <table className="requests-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Req ID</th>
+                                                <th>Room</th>
+                                                <th>Time</th>
+                                                <th>Request Details</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {requests.map(req => (
+                                                <tr key={req.id}>
+                                                    <td><strong>{req.id}</strong></td>
+                                                    <td><strong style={{ color: 'var(--burgundy)' }}>{req.room}</strong></td>
+                                                    <td>{req.time}</td>
+                                                    <td>{req.details}</td>
+                                                    <td>
+                                                        <button
+                                                            className="btn-resolved"
+                                                            onClick={() => handleResolveRequest(req.id)}
+                                                            title="Click to resolve and permanently erase customer data"
+                                                        >
+                                                            Resolved ✓
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                )}
+
+                                {/* Mobile SMS Alert Gateway Configuration & Live Dispatch Log */}
+                                <div className="sms-panel">
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem' }}>
+                                        <div>
+                                            <h3 style={{ color: 'var(--burgundy)', margin: 0 }}>
+                                                📱 Mobile SMS Alert Gateway
+                                            </h3>
+                                            <p style={{ fontSize: '0.82rem', color: '#555', marginTop: '3px' }}>
+                                                Configure your mobile number and SMS provider so assistance alerts also reach your mobile phone.
+                                            </p>
+                                        </div>
+                                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.88rem', fontWeight: 'bold', color: 'var(--burgundy)', cursor: 'pointer' }}>
+                                            <input
+                                                type="checkbox"
+                                                checked={smsConfig.enabled}
+                                                onChange={(e) => setSmsConfig(prev => ({ ...prev, enabled: e.target.checked }))}
+                                            />
+                                            <span>Enable SMS Alerts</span>
+                                        </label>
+                                    </div>
+
+                                    <form onSubmit={handleSaveSmsConfig}>
+                                        <div className="sms-form-grid">
+                                            <div className="sms-field">
+                                                <label>SMS Provider</label>
+                                                <select
+                                                    className="sms-input"
+                                                    value={smsConfig.provider}
+                                                    onChange={(e) => setSmsConfig(prev => ({ ...prev, provider: e.target.value }))}
+                                                >
+                                                    <option value="fast2sms">Fast2SMS (India)</option>
+                                                    <option value="twilio">Twilio SMS API</option>
+                                                    <option value="textbelt">Textbelt SMS API</option>
+                                                    <option value="webhook">Custom Webhook (Android SMS / IFTTT / CallMeBot)</option>
+                                                </select>
+                                            </div>
+
+                                            <div className="sms-field">
+                                                <label>Target Mobile Number</label>
+                                                <input
+                                                    type="tel"
+                                                    className="sms-input"
+                                                    placeholder="+91 9876543210"
+                                                    value={smsConfig.phone}
+                                                    onChange={(e) => setSmsConfig(prev => ({ ...prev, phone: e.target.value }))}
+                                                />
+                                            </div>
+
+                                            {(smsConfig.provider === 'fast2sms' || smsConfig.provider === 'textbelt') && (
+                                                <div className="sms-field">
+                                                    <label>
+                                                        {smsConfig.provider === 'textbelt' ? 'Textbelt Key' : 'Fast2SMS API Key'} {smsConfig.hasApiKey ? `(${smsConfig.maskedApiKey})` : ''}
+                                                    </label>
+                                                    <input
+                                                        type="password"
+                                                        className="sms-input"
+                                                        placeholder={smsConfig.provider === 'textbelt' ? 'textbelt (free test) or API key' : (smsConfig.hasApiKey ? 'Saved (enter new to update)' : 'Enter Fast2SMS API Key')}
+                                                        value={smsConfig.apiKey}
+                                                        onChange={(e) => setSmsConfig(prev => ({ ...prev, apiKey: e.target.value }))}
+                                                    />
+                                                </div>
+                                            )}
+
+                                            {smsConfig.provider === 'twilio' && (
+                                                <>
+                                                    <div className="sms-field">
+                                                        <label>Twilio Account SID</label>
+                                                        <input
+                                                            type="text"
+                                                            className="sms-input"
+                                                            placeholder="ACxxxxxxxxxxxxxxxx"
+                                                            value={smsConfig.twilioSid}
+                                                            onChange={(e) => setSmsConfig(prev => ({ ...prev, twilioSid: e.target.value }))}
+                                                        />
+                                                    </div>
+                                                    <div className="sms-field">
+                                                        <label>Twilio From Number</label>
+                                                        <input
+                                                            type="text"
+                                                            className="sms-input"
+                                                            placeholder="+1xxxxxxxxxx"
+                                                            value={smsConfig.twilioFrom}
+                                                            onChange={(e) => setSmsConfig(prev => ({ ...prev, twilioFrom: e.target.value }))}
+                                                        />
+                                                    </div>
+                                                    <div className="sms-field">
+                                                        <label>
+                                                            Twilio Auth Token {smsConfig.hasApiKey ? `(${smsConfig.maskedApiKey})` : ''}
+                                                        </label>
+                                                        <input
+                                                            type="password"
+                                                            className="sms-input"
+                                                            placeholder={smsConfig.hasApiKey ? 'Saved (enter new to update)' : 'Enter Auth Token'}
+                                                            value={smsConfig.apiKey}
+                                                            onChange={(e) => setSmsConfig(prev => ({ ...prev, apiKey: e.target.value }))}
+                                                        />
+                                                    </div>
+                                                </>
+                                            )}
+
+                                            {smsConfig.provider === 'webhook' && (
+                                                <>
+                                                    <div className="sms-field">
+                                                        <label>Webhook POST URL</label>
+                                                        <input
+                                                            type="url"
+                                                            className="sms-input"
+                                                            placeholder="https://maker.ifttt.com/trigger/..."
+                                                            value={smsConfig.webhookUrl}
+                                                            onChange={(e) => setSmsConfig(prev => ({ ...prev, webhookUrl: e.target.value }))}
+                                                        />
+                                                    </div>
+                                                    <div className="sms-field">
+                                                        <label>Optional Bearer Token</label>
+                                                        <input
+                                                            type="password"
+                                                            className="sms-input"
+                                                            placeholder="Optional secret token"
+                                                            value={smsConfig.apiKey}
+                                                            onChange={(e) => setSmsConfig(prev => ({ ...prev, apiKey: e.target.value }))}
+                                                        />
+                                                    </div>
+                                                </>
+                                            )}
+                                        </div>
+
+                                        <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem', flexWrap: 'wrap' }}>
+                                            <button type="submit" className="btn-resolved" style={{ background: 'var(--burgundy)' }}>
+                                                💾 Save SMS Settings
+                                            </button>
+                                            <button type="button" className="btn-resolved" style={{ background: 'var(--candy-pink)' }} onClick={handleSendTestSms}>
+                                                📤 Send Test SMS
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                    {smsLogs.length > 0 && (
+                                        <div className="sms-log-list">
+                                            <div style={{ fontSize: '0.82rem', fontWeight: 'bold', color: 'var(--burgundy)', marginTop: '0.4rem' }}>
+                                                SMS Dispatch Activity Log:
+                                            </div>
+                                            {smsLogs.map(log => (
+                                                <div key={log.id} className="sms-log-item">
+                                                    <div>
+                                                        <strong>{log.id}</strong> • {log.time} • To: <strong>{log.phone}</strong>
+                                                        <div style={{ color: '#555', fontSize: '0.78rem', marginTop: '2px' }}>
+                                                            {log.preview}
+                                                        </div>
+                                                        <div style={{ color: '#777', fontSize: '0.74rem', marginTop: '2px' }}>
+                                                            {log.detail}
+                                                        </div>
+                                                    </div>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                        <span className={`status-pill ${log.status === 'SENT' ? 'pill-green' : (log.status === 'FAILED' ? 'pill-red' : 'pill-pending')}`}>
+                                                            {log.status}
+                                                        </span>
+                                                        {smsConfig.phone && (
+                                                            <a
+                                                                href={`sms:${smsConfig.phone}?body=${encodeURIComponent(log.preview)}`}
+                                                                style={{ fontSize: '0.74rem', background: 'var(--burgundy)', color: 'white', padding: '4px 8px', borderRadius: '6px', textDecoration: 'none', fontWeight: 'bold' }}
+                                                            >
+                                                                📲 Device SMS
+                                                            </a>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {modal.isOpen && (
+                        <div className="modal-overlay" onClick={closePopup}>
+                            <div className="modal-content" onClick={e => e.stopPropagation()}>
+                                <h3 style={{ color: 'var(--burgundy)', margin: '0 0 10px 0', fontSize: '1.3rem' }}>
+                                    {modal.title}
+                                </h3>
+                                <p style={{ color: '#444', lineHeight: '1.5' }}>
+                                    {modal.message}
+                                </p>
+                                {modal.showSendNow ? (
+                                    <div style={{ display: 'flex', justifyContent: 'center', gap: '0.7rem', marginTop: '1.4rem', flexWrap: 'wrap' }}>
+                                        <button className="modal-btn-secondary" onClick={closePopup}>
+                                            Add More Items
+                                        </button>
+                                        <button
+                                            className="modal-btn"
+                                            style={{ marginTop: 0, background: 'var(--candy-pink)' }}
+                                            onClick={() => submitCartRequest()}
+                                        >
+                                            🛎️ Send Request Now ({cart.length})
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <button className="modal-btn" onClick={closePopup}>
+                                        OK
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Admin Login PIN Modal */}
+                    {isAdminPinModalOpen && (
+                        <div className="modal-overlay" onClick={() => setIsAdminPinModalOpen(false)}>
+                            <div className="modal-content" onClick={e => e.stopPropagation()}>
+                                <div style={{ fontSize: '2.5rem', marginBottom: '0.4rem' }}>🔐</div>
+                                <h3 style={{ color: 'var(--burgundy)', margin: '0 0 8px 0', fontSize: '1.35rem' }}>
+                                    Admin Login Required
+                                </h3>
+                                <p style={{ color: '#555', fontSize: '0.88rem', lineHeight: '1.45' }}>
+                                    Enter the security PIN to access the Staff Counter, PIR Sensor & Mobile SMS Dashboard.
+                                </p>
+
+                                <form onSubmit={handleAdminPinSubmit}>
+                                    <div className="pin-input-wrap">
+                                        <input
+                                            type={showPin ? 'text' : 'password'}
+                                            className="pin-input"
+                                            value={pinInput}
+                                            onChange={(e) => {
+                                                setPinInput(e.target.value);
+                                                if (pinError) setPinError('');
+                                            }}
+                                            placeholder="Enter Admin PIN"
+                                            autoFocus
+                                        />
+                                        <button
+                                            type="button"
+                                            className="pin-toggle-btn"
+                                            onClick={() => setShowPin(prev => !prev)}
+                                            title={showPin ? 'Hide PIN' : 'Show PIN'}
+                                        >
+                                            {showPin ? '🙈' : '👁️'}
+                                        </button>
+                                    </div>
+
+                                    {pinError && <div className="pin-error">{pinError}</div>}
+
+                                    <div style={{ display: 'flex', justifyContent: 'center', gap: '0.8rem', marginTop: '1.4rem' }}>
+                                        <button
+                                            type="button"
+                                            className="modal-btn-secondary"
+                                            onClick={() => setIsAdminPinModalOpen(false)}
+                                        >
+                                            Cancel
+                                        </button>
+                                        <button
+                                            type="submit"
+                                            className="modal-btn"
+                                            style={{ marginTop: 0, padding: '0.55rem 1.5rem' }}
+                                        >
+                                            Unlock Admin ➔
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    <footer>
+                        <div><strong>Dr. Ambedkar Institute of Technology</strong> • Department of Electronics and Communication Engineering</div>
+                        <div style={{ marginTop: '5px', opacity: 0.85 }}>
+                            Mini Project (22ECM506): Privacy-Preserving Smart Fitting Room & Assistance System with QR Scanner
+                        </div>
+                        <div style={{ marginTop: '5px', fontSize: '0.78rem', opacity: 0.75 }}>
+                            Submitted by: G. Tejashree (1DA24EC036), Vijayalakshmi.R (1DA24EC172) | Guide: Sajidha Thabasum
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(
+            <ErrorBoundary>
+                <App />
+            </ErrorBoundary>
+        );
+    </script>
+</body>
+</html>

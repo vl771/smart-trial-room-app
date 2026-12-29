@@ -91,16 +91,20 @@ export default function FrontDeskView({
         <div className="hardware-card">
           <h3>⚡ Microcontroller & Actuators: OUTPUTS</h3>
           <div className="telemetry-row">
-            <span className="telemetry-label">ESP32 GPIO 4 (PIR OUT Pin):</span>
-            <span className="telemetry-val">{pirTelemetry.esp32Gpio4}</span>
+            <span className="telemetry-label">ESP32 GPIO 13 (PIR OUT Pin):</span>
+            <span className="telemetry-val">{pirTelemetry.esp32Gpio13}</span>
           </div>
           <div className="telemetry-row">
-            <span className="telemetry-label">Red LED (Pin 18 - Occupied):</span>
-            <span className="telemetry-val">{pirTelemetry.occupiedLedPin18}</span>
+            <span className="telemetry-label">Red LED (Pin 26 - Occupied):</span>
+            <span className="telemetry-val">{pirTelemetry.occupiedLedPin26}</span>
           </div>
           <div className="telemetry-row">
-            <span className="telemetry-label">Green LED (Pin 19 - Vacant):</span>
-            <span className="telemetry-val">{pirTelemetry.availableLedPin19}</span>
+            <span className="telemetry-label">Green LED (Pin 25 - Vacant):</span>
+            <span className="telemetry-val">{pirTelemetry.availableLedPin25}</span>
+          </div>
+          <div className="telemetry-row">
+            <span className="telemetry-label">Blue LED (Pin 27 - Assistance):</span>
+            <span className="telemetry-val">{pirTelemetry.assistanceLedPin27}</span>
           </div>
           <div className="telemetry-row">
             <span className="telemetry-label">Network Transport:</span>

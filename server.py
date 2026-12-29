@@ -54,7 +54,7 @@ STATE = {
                 "motionDetected": None,
                 "inputState": "Awaiting PIR Sensor Signal...",
                 "sensorType": "HC-SR501 PIR Motion Sensor",
-                "gpioPin": "ESP32 GPIO 4",
+                "gpioPin": "ESP32 GPIO 13",
                 "triggerCount": 0
             }
         },
@@ -69,7 +69,7 @@ STATE = {
                 "motionDetected": None,
                 "inputState": "Awaiting PIR Sensor Signal...",
                 "sensorType": "HC-SR501 PIR Motion Sensor",
-                "gpioPin": "ESP32 GPIO 4",
+                "gpioPin": "ESP32 GPIO 13",
                 "triggerCount": 0
             }
         },
@@ -84,7 +84,7 @@ STATE = {
                 "motionDetected": None,
                 "inputState": "Awaiting PIR Sensor Signal...",
                 "sensorType": "HC-SR501 PIR Motion Sensor",
-                "gpioPin": "ESP32 GPIO 4",
+                "gpioPin": "ESP32 GPIO 13",
                 "triggerCount": 0
             }
         }
@@ -311,11 +311,12 @@ class SmartFittingRoomHandler(http.server.SimpleHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
 
-    def send_json(self, code, data):
+    def send_json(self, code, data, compact=False):
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
-        self.wfile.write(json.dumps(data).encode("utf-8"))
+        body = json.dumps(data, separators=(",", ":")) if compact else json.dumps(data)
+        self.wfile.write(body.encode("utf-8"))
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -330,6 +331,43 @@ class SmartFittingRoomHandler(http.server.SimpleHTTPRequestHandler):
                 "smsConfig": get_public_sms_config(),
                 "smsLogs": STATE["smsLogs"],
             })
+            return
+
+        if path == "/api/status":
+            query = urllib.parse.parse_qs(parsed.query)
+            room_param = (query.get("room") or query.get("roomId") or [None])[0]
+            if room_param is not None:
+                try:
+                    target_id = int(room_param)
+                    target_name = f"Trial Room 0{target_id}"
+                    matched_reqs = [
+                        r for r in STATE["requests"]
+                        if r.get("room") == target_name or f"0{target_id}" in str(r.get("room", ""))
+                    ]
+                except ValueError:
+                    matched_reqs = STATE["requests"]
+            else:
+                matched_reqs = STATE["requests"]
+
+            has_help = len(matched_reqs) > 0
+            status_payload = {
+                "helpRequested": has_help,
+                "assistance": has_help,
+                "pendingCount": len(matched_reqs),
+                "status": "PENDING" if has_help else "CLEAR",
+                "rooms": [
+                    {
+                        "id": r["id"],
+                        "name": r["name"],
+                        "occupied": r["status"] == "OCCUPIED",
+                        "occupancy": r["status"] or "AWAITING",
+                    }
+                    for r in STATE["rooms"]
+                ],
+            }
+            if has_help:
+                status_payload["alert"] = "HELP"
+            self.send_json(200, status_payload, compact=True)
             return
 
         if path == "/" or path.startswith("/room-"):
@@ -406,7 +444,7 @@ class SmartFittingRoomHandler(http.server.SimpleHTTPRequestHandler):
                                 "motionDetected": None,
                                 "inputState": "Awaiting PIR Sensor Signal...",
                                 "sensorType": "HC-SR501 PIR Motion Sensor",
-                                "gpioPin": "ESP32 GPIO 4",
+                                "gpioPin": "ESP32 GPIO 13",
                                 "triggerCount": 0,
                             }
                             continue
@@ -414,6 +452,8 @@ class SmartFittingRoomHandler(http.server.SimpleHTTPRequestHandler):
                     else:
                         is_motion = r["status"] != "OCCUPIED"
 
+                    if payload.get("gpioPin"):
+                        r["pir"]["gpioPin"] = str(payload["gpioPin"])
                     r["status"] = "OCCUPIED" if is_motion else "UNOCCUPIED"
                     r["lastSignalAt"] = now_time
                     if is_motion:

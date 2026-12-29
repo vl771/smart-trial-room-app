@@ -50,9 +50,10 @@ export default function App() {
   const pirTelemetry = {
     motionLabel: room1.status === 'OCCUPIED' ? 'MOTION DETECTED' : (room1.status === 'UNOCCUPIED' ? 'NO MOTION (CLEAR)' : 'Awaiting PIR Signal...'),
     triggerCount: room1.triggerCount || 0,
-    esp32Gpio4: room1.status === 'OCCUPIED' ? 'HIGH (3.3V)' : (room1.status === 'UNOCCUPIED' ? 'LOW (0V)' : 'AWAITING UPDATE'),
-    occupiedLedPin18: room1.status === 'OCCUPIED' ? 'ON (RED)' : 'OFF',
-    availableLedPin19: room1.status === 'UNOCCUPIED' ? 'ON (GREEN)' : 'OFF'
+    esp32Gpio13: room1.status === 'OCCUPIED' ? 'HIGH (3.3V)' : (room1.status === 'UNOCCUPIED' ? 'LOW (0V)' : 'AWAITING UPDATE'),
+    occupiedLedPin26: room1.status === 'OCCUPIED' ? 'ON (RED)' : 'OFF',
+    availableLedPin25: room1.status === 'UNOCCUPIED' ? 'ON (GREEN)' : 'OFF',
+    assistanceLedPin27: assistanceRequests.length > 0 ? 'ON (BLUE)' : 'OFF'
   };
 
   const showNotice = (title, message) => {

@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#800020">
     <title>Privacy-Preserving Smart Fitting Room System | ECE Mini Project</title>
 
     <!-- React 18 & ReactDOM -->
@@ -29,11 +30,27 @@
             padding: 0;
         }
 
+        html, body {
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--cream);
             color: var(--burgundy);
             min-height: 100vh;
+            line-height: 1.4;
+        }
+
+        button, input, select {
+            font-family: inherit;
+            touch-action: manipulation;
+        }
+
+        button:active {
+            transform: scale(0.97);
         }
 
         /* Header */
@@ -198,6 +215,33 @@
             border-radius: 20px;
             font-size: 0.82rem;
             font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .room-select-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .room-avatar-emoji {
+            font-size: 4.5rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .category-card-body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .mobile-chevron {
+            display: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            opacity: 0.7;
+            margin-left: auto;
         }
 
         .room-select-card:hover .room-select-cta {
@@ -247,6 +291,11 @@
             transform: translateY(-10px);
             background-color: var(--candy-pink);
             color: white;
+        }
+
+        .category-card:hover .mobile-chevron {
+            color: white;
+            opacity: 1;
         }
 
         .animated-avatar {
@@ -1134,6 +1183,84 @@
             margin-top: 0.6rem;
         }
 
+        .header-room-pill {
+            background: rgba(255, 253, 208, 0.2);
+            border: 1px solid var(--cream);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .mobile-bottom-bar {
+            display: none;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 95;
+            background: rgba(255, 254, 245, 0.98);
+            backdrop-filter: blur(8px);
+            border-top: 2.5px solid var(--burgundy);
+            box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.14);
+            padding: 0.65rem 0.85rem calc(0.65rem + env(safe-area-inset-bottom));
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+
+        .mobile-tray-jump {
+            background: var(--cream);
+            color: var(--burgundy);
+            border: 1.5px solid var(--burgundy);
+            padding: 0.55rem 0.8rem;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: bold;
+            cursor: pointer;
+            min-height: 44px;
+            white-space: nowrap;
+        }
+
+        .mobile-send-btn {
+            flex: 1;
+            background: var(--candy-pink);
+            color: white;
+            border: none;
+            padding: 0.6rem 0.9rem;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            min-height: 44px;
+            box-shadow: 0 3px 10px rgba(228, 113, 122, 0.4);
+        }
+
+        .mobile-send-btn:disabled {
+            background: #cbd5e1;
+            color: #475569;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .mobile-requests-cards {
+            display: none;
+        }
+
+        .mobile-request-card {
+            background: #fff5f5;
+            border: 1.5px solid var(--candy-pink);
+            border-radius: 10px;
+            padding: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
         /* Footer */
         footer {
             margin-top: 4rem;
@@ -1143,6 +1270,388 @@
             padding: 1.5rem;
             font-size: 0.85rem;
             border-top: 3px solid var(--candy-pink);
+        }
+
+        /* ================= MOBILE PHONE RESPONSIVE UI / UX ================= */
+        @media (max-width: 860px) {
+            .sidebar {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                gap: 0.5rem;
+                overflow-x: auto;
+                padding: 0.55rem 0.65rem;
+                border-radius: 12px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+
+            .sidebar::-webkit-scrollbar {
+                display: none;
+            }
+
+            .sidebar h3 {
+                display: none;
+            }
+
+            .clothing-type {
+                width: auto;
+                flex: 0 0 auto;
+                white-space: nowrap;
+                margin-bottom: 0;
+                padding: 0.5rem 0.95rem;
+                border-radius: 999px;
+                font-size: 0.88rem;
+                gap: 0.45rem;
+                min-height: 42px;
+            }
+
+            .clothing-type:hover,
+            .clothing-type.active {
+                transform: none;
+            }
+
+            .mobile-bottom-bar {
+                display: flex;
+            }
+
+            .container.has-mobile-bar {
+                padding-bottom: 5.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 0.6rem 0.85rem;
+                flex-wrap: wrap;
+                gap: 0.45rem;
+            }
+
+            .header-center {
+                order: -1;
+                width: 100%;
+                text-align: left;
+                padding-bottom: 0.35rem;
+                border-bottom: 1px solid rgba(255, 253, 208, 0.2);
+            }
+
+            .header-center h1 {
+                font-size: 1.06rem;
+                line-height: 1.25;
+            }
+
+            .header-subtitle {
+                display: none;
+            }
+
+            .header-left,
+            .header-right {
+                min-width: auto;
+                gap: 0.4rem;
+            }
+
+            .header-right {
+                flex: 1;
+                justify-content: flex-end;
+                flex-wrap: wrap;
+            }
+
+            .back-btn,
+            .help-btn,
+            .server-desk-btn {
+                padding: 0.42rem 0.72rem;
+                font-size: 0.82rem;
+                min-height: 38px;
+                border-radius: 8px;
+            }
+
+            .header-room-pill {
+                font-size: 0.76rem;
+                padding: 0.32rem 0.6rem;
+            }
+
+            input,
+            select,
+            .pin-input,
+            .sms-input {
+                font-size: 16px !important;
+            }
+
+            .color-chips {
+                gap: 10px;
+                margin-bottom: 0.75rem;
+            }
+
+            .color-chip {
+                width: 26px;
+                height: 26px;
+            }
+
+            .size-chips {
+                gap: 8px;
+                margin-bottom: 0.9rem;
+            }
+
+            .size-chip {
+                min-width: 42px;
+                min-height: 36px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.85rem;
+                padding: 4px 10px;
+                border-radius: 6px;
+            }
+
+            .btn-exchange,
+            .btn-return {
+                min-height: 46px;
+                font-size: 0.92rem;
+                border-radius: 10px;
+            }
+
+            .variety-card:hover,
+            .category-card:hover,
+            .room-select-card:hover,
+            .help-btn:hover,
+            .btn-request:hover {
+                transform: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                margin: 0.9rem auto;
+                padding: 0 0.75rem;
+            }
+
+            .category-intro {
+                margin-bottom: 1rem;
+            }
+
+            .category-intro h2 {
+                font-size: 1.35rem;
+            }
+
+            .category-intro p {
+                font-size: 0.88rem;
+            }
+
+            .room-select-grid {
+                flex-direction: column;
+                gap: 0.85rem;
+                margin-top: 0.75rem;
+            }
+
+            .room-select-card {
+                width: 100%;
+                flex-direction: row;
+                text-align: left;
+                padding: 0.95rem 1rem;
+                gap: 0.85rem;
+                border-radius: 14px;
+                border-width: 2px;
+            }
+
+            .room-avatar-emoji {
+                font-size: 2.5rem;
+                margin-bottom: 0;
+                flex-shrink: 0;
+            }
+
+            .room-select-body {
+                align-items: flex-start;
+                flex: 1;
+                min-width: 0;
+            }
+
+            .room-select-body h2 {
+                font-size: 1.15rem !important;
+            }
+
+            .room-card-hint {
+                font-size: 0.78rem;
+                margin-top: 1px;
+            }
+
+            .room-select-cta {
+                margin-top: 0;
+                padding: 0.42rem 0.78rem;
+                font-size: 0.78rem;
+                flex-shrink: 0;
+            }
+
+            #category-view {
+                flex-direction: column;
+                gap: 0.85rem;
+                margin-top: 0.5rem;
+            }
+
+            .category-card {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                text-align: left;
+                padding: 1rem 1.1rem;
+                gap: 1rem;
+                border-radius: 14px;
+                border-width: 2px;
+            }
+
+            #category-view .animated-avatar {
+                font-size: 3.3rem;
+                margin-bottom: 0;
+                flex-shrink: 0;
+            }
+
+            .category-card-body {
+                align-items: flex-start;
+                flex: 1;
+                min-width: 0;
+            }
+
+            .category-card h2 {
+                font-size: 1.3rem;
+            }
+
+            .mobile-chevron {
+                display: inline-flex;
+                align-items: center;
+                color: var(--burgundy);
+                flex-shrink: 0;
+            }
+
+            .section-header {
+                padding: 0.65rem 0.85rem;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+            }
+
+            .section-header h2 {
+                font-size: 1.05rem;
+            }
+
+            .variety-count {
+                font-size: 0.76rem;
+                padding: 0.25rem 0.55rem;
+            }
+
+            .variety-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .variety-card {
+                padding: 0.95rem;
+                border-radius: 14px;
+            }
+
+            .product-image-container {
+                height: 200px;
+            }
+
+            .variety-desc {
+                min-height: auto;
+                font-size: 0.82rem;
+            }
+
+            .cart-section {
+                padding: 1rem;
+                border-radius: 14px;
+            }
+
+            .cart-header h2 {
+                font-size: 1.1rem !important;
+            }
+
+            .cart-footer {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+            }
+
+            .cart-footer .btn-request {
+                width: 100%;
+                justify-content: center;
+                min-height: 46px;
+            }
+
+            .server-container {
+                padding: 1rem;
+                border-width: 2px;
+            }
+
+            .server-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+
+            .server-header > div:last-child {
+                text-align: left !important;
+            }
+
+            .server-header h2 {
+                font-size: 1.25rem !important;
+            }
+
+            .rooms-status-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pir-sim-row {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-pir-motion,
+            .btn-pir-clear,
+            .toggle-sensor-btn,
+            .launch-room-btn {
+                min-height: 42px;
+                font-size: 0.85rem;
+            }
+
+            .desktop-requests-table {
+                display: none;
+            }
+
+            .mobile-requests-cards {
+                display: flex;
+                flex-direction: column;
+                gap: 0.75rem;
+                margin-top: 0.75rem;
+            }
+
+            .sms-panel {
+                padding: 1rem;
+            }
+
+            .sms-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-overlay {
+                align-items: flex-end;
+                padding: 0.75rem;
+            }
+
+            .modal-content {
+                padding: 1.5rem 1.15rem;
+                border-radius: 16px;
+                max-height: 88vh;
+                overflow-y: auto;
+            }
+
+            .modal-btn,
+            .modal-btn-secondary {
+                min-height: 44px;
+            }
+
+            footer {
+                margin-top: 2.2rem;
+                padding: 1.1rem 0.85rem;
+                font-size: 0.78rem;
+            }
         }
     </style>
 </head>
@@ -1307,7 +1816,7 @@
                 motionDetected: r && r.status ? r.status === 'OCCUPIED' : null,
                 inputState: r && r.radar ? (r.radar.inputState || 'Awaiting PIR Sensor Signal...') : 'Awaiting PIR Sensor Signal...',
                 sensorType: 'HC-SR501 PIR Motion Sensor',
-                gpioPin: 'ESP32 GPIO 4',
+                gpioPin: 'ESP32 GPIO 13',
                 triggerCount: r && r.triggerCount ? r.triggerCount : 0
             };
             return {
@@ -1321,7 +1830,7 @@
                     motionDetected: safePir.motionDetected !== undefined ? safePir.motionDetected : null,
                     inputState: safePir.inputState || 'Awaiting PIR Sensor Signal...',
                     sensorType: safePir.sensorType || 'HC-SR501 PIR Motion Sensor',
-                    gpioPin: safePir.gpioPin || 'ESP32 GPIO 4',
+                    gpioPin: safePir.gpioPin || 'ESP32 GPIO 13',
                     triggerCount: Number(safePir.triggerCount || 0)
                 }
             };
@@ -1870,7 +2379,7 @@
                         pir: {
                             ...currentPir,
                             sensorType: currentPir.sensorType || 'HC-SR501 PIR Motion Sensor',
-                            gpioPin: currentPir.gpioPin || 'ESP32 GPIO 4',
+                            gpioPin: currentPir.gpioPin || 'ESP32 GPIO 13',
                             motionDetected: motionState,
                             inputState: motionState ? 'HIGH (3.3V - Motion Detected)' : 'LOW (0V - No Motion / Clear)',
                             triggerCount: nextTriggers
@@ -1991,18 +2500,8 @@
                         <div className="header-right">
                             {/* Show selected Trial Room badge whenever a room has been selected */}
                             {assignedRoom && view !== 'server-interface' && view !== 'user-room' && (
-                                <div style={{
-                                    background: 'rgba(255, 253, 208, 0.2)',
-                                    border: '1px solid var(--cream)',
-                                    padding: '0.4rem 0.8rem',
-                                    borderRadius: '6px',
-                                    fontSize: '0.85rem',
-                                    fontWeight: 'bold',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '6px'
-                                }}>
-                                    <span>📍 Trial Room 0{assignedRoom}</span>
+                                <div className="header-room-pill">
+                                    <span>📍 Room 0{assignedRoom}</span>
                                 </div>
                             )}
 
@@ -2018,19 +2517,19 @@
                                             onClick={openAdminLogin}
                                             title="Admin Login (PIN Protected)"
                                         >
-                                            <span>🔐 Admin Login{requests.length > 0 ? ` (${requests.length})` : ''}</span>
+                                            <span>🔐 Admin{requests.length > 0 ? ` (${requests.length})` : ''}</span>
                                         </button>
                                     )}
                                 </>
                             ) : (
                                 <button className="server-desk-btn" onClick={exitAdminView}>
-                                    🔒 Lock & Exit Admin
+                                    🔒 Lock & Exit
                                 </button>
                             )}
                         </div>
                     </header>
 
-                    <div className="container">
+                    <div className={`container ${view === 'user-store' ? 'has-mobile-bar' : ''}`}>
                         {/* ========================================================
                             USER INTERFACE 0: THREE TRIAL ROOM SELECTION (BEFORE CATEGORIES)
                            ======================================================== */}
@@ -2048,15 +2547,17 @@
                                             className="room-select-card"
                                             onClick={() => selectRoom(room.id)}
                                         >
-                                            <div className="animated-avatar" style={{ fontSize: '4.5rem', marginBottom: '0.2rem' }}>
+                                            <div className="room-avatar-emoji animated-avatar">
                                                 🚪
                                             </div>
-                                            <h2 style={{ fontSize: '1.55rem' }}>{room.name}</h2>
-                                            <p className="room-card-hint">
-                                                Tap to browse Men, Women & Kids inside Room 0{room.id}
-                                            </p>
+                                            <div className="room-select-body">
+                                                <h2 style={{ fontSize: '1.55rem' }}>{room.name}</h2>
+                                                <p className="room-card-hint">
+                                                    Browse Men, Women & Kids inside Room 0{room.id}
+                                                </p>
+                                            </div>
                                             <span className="room-select-cta">
-                                                Enter Trial Room 0{room.id} ➔
+                                                Enter ➔
                                             </span>
                                         </div>
                                     ))}
@@ -2072,33 +2573,42 @@
                                 <div className="category-intro">
                                     <h2>Select Your Category</h2>
                                     <p>
-                                        Active Space: <strong>Trial Room 0{assignedRoom || 1}</strong> • Choose Men, Women, or Kids to continue
+                                        Active Space: <strong>Trial Room 0{assignedRoom || 1}</strong> • Choose Men, Women, or Kids
                                     </p>
                                 </div>
 
                                 <div id="category-view">
                                     <div className="category-card" onClick={() => selectCategory('Men')}>
                                         <div className="animated-avatar">👨🏻</div>
-                                        <h2>Men</h2>
-                                        <p style={{ marginTop: '8px', fontSize: '0.85rem', opacity: 0.8 }}>
-                                            5 Types • 3 to 4 Varieties
-                                        </p>
+                                        <div className="category-card-body">
+                                            <h2>Men</h2>
+                                            <p style={{ marginTop: '6px', fontSize: '0.85rem', opacity: 0.8 }}>
+                                                5 Types • 3 to 4 Varieties
+                                            </p>
+                                        </div>
+                                        <span className="mobile-chevron">➔</span>
                                     </div>
 
                                     <div className="category-card" onClick={() => selectCategory('Women')}>
                                         <div className="animated-avatar">👩🏻</div>
-                                        <h2>Women</h2>
-                                        <p style={{ marginTop: '8px', fontSize: '0.85rem', opacity: 0.8 }}>
-                                            5 Types • 3 to 4 Varieties
-                                        </p>
+                                        <div className="category-card-body">
+                                            <h2>Women</h2>
+                                            <p style={{ marginTop: '6px', fontSize: '0.85rem', opacity: 0.8 }}>
+                                                5 Types • 3 to 4 Varieties
+                                            </p>
+                                        </div>
+                                        <span className="mobile-chevron">➔</span>
                                     </div>
 
                                     <div className="category-card" onClick={() => selectCategory('Kids')}>
                                         <div className="animated-avatar">👦🏻</div>
-                                        <h2>Kids</h2>
-                                        <p style={{ marginTop: '8px', fontSize: '0.85rem', opacity: 0.8 }}>
-                                            5 Types • 3 to 4 Varieties
-                                        </p>
+                                        <div className="category-card-body">
+                                            <h2>Kids</h2>
+                                            <p style={{ marginTop: '6px', fontSize: '0.85rem', opacity: 0.8 }}>
+                                                5 Types • 3 to 4 Varieties
+                                            </p>
+                                        </div>
+                                        <span className="mobile-chevron">➔</span>
                                     </div>
                                 </div>
                             </div>
@@ -2221,7 +2731,7 @@
                                     </div>
 
                                     {/* Exchange & Return Request Tray */}
-                                    <div className="cart-section">
+                                    <div className="cart-section" id="request-tray-section">
                                         <div className="cart-header">
                                             <div>
                                                 <h2 style={{ fontSize: '1.25rem', color: 'var(--burgundy)' }}>
@@ -2275,13 +2785,37 @@
 
                                             <button
                                                 className="btn-request"
-                                                onClick={submitCartRequest}
+                                                onClick={() => submitCartRequest()}
                                                 disabled={cart.length === 0}
                                             >
                                                 <span>🛎️ Submit Request ({cart.length})</span>
                                             </button>
                                         </div>
                                     </div>
+                                </div>
+
+                                {/* Sticky Mobile Bottom Request Bar */}
+                                <div className="mobile-bottom-bar">
+                                    <button
+                                        type="button"
+                                        className="mobile-tray-jump"
+                                        onClick={() => {
+                                            const el = document.getElementById('request-tray-section');
+                                            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                        }}
+                                    >
+                                        🛒 Tray ({cart.length}/5)
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="mobile-send-btn"
+                                        onClick={() => submitCartRequest()}
+                                        disabled={cart.length === 0}
+                                    >
+                                        {cart.length === 0
+                                            ? 'Tap Exchange or Return'
+                                            : `🛎️ Send Request (${cart.length})`}
+                                    </button>
                                 </div>
                             </div>
                         )}
@@ -2363,7 +2897,7 @@
                                     {rooms.map(room => {
                                         const pir = room.pir || {
                                             sensorType: 'HC-SR501 PIR Motion Sensor',
-                                            gpioPin: 'ESP32 GPIO 4',
+                                            gpioPin: 'ESP32 GPIO 13',
                                             inputState: 'Awaiting PIR Sensor Signal...',
                                             triggerCount: 0
                                         };
@@ -2501,36 +3035,59 @@
                                         </p>
                                     </div>
                                 ) : (
-                                    <table className="requests-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Req ID</th>
-                                                <th>Room</th>
-                                                <th>Time</th>
-                                                <th>Request Details</th>
-                                                <th>Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
+                                    <>
+                                        <div className="desktop-requests-table">
+                                            <table className="requests-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Req ID</th>
+                                                        <th>Room</th>
+                                                        <th>Time</th>
+                                                        <th>Request Details</th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {requests.map(req => (
+                                                        <tr key={req.id}>
+                                                            <td><strong>{req.id}</strong></td>
+                                                            <td><strong style={{ color: 'var(--burgundy)' }}>{req.room}</strong></td>
+                                                            <td>{req.time}</td>
+                                                            <td>{req.details}</td>
+                                                            <td>
+                                                                <button
+                                                                    className="btn-resolved"
+                                                                    onClick={() => handleResolveRequest(req.id)}
+                                                                    title="Click to resolve and permanently erase customer data"
+                                                                >
+                                                                    Resolved ✓
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                        <div className="mobile-requests-cards">
                                             {requests.map(req => (
-                                                <tr key={req.id}>
-                                                    <td><strong>{req.id}</strong></td>
-                                                    <td><strong style={{ color: 'var(--burgundy)' }}>{req.room}</strong></td>
-                                                    <td>{req.time}</td>
-                                                    <td>{req.details}</td>
-                                                    <td>
-                                                        <button
-                                                            className="btn-resolved"
-                                                            onClick={() => handleResolveRequest(req.id)}
-                                                            title="Click to resolve and permanently erase customer data"
-                                                        >
-                                                            Resolved ✓
-                                                        </button>
-                                                    </td>
-                                                </tr>
+                                                <div key={req.id} className="mobile-request-card">
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                                                        <strong style={{ color: 'var(--burgundy)' }}>{req.room}</strong>
+                                                        <span style={{ fontSize: '0.78rem', color: '#64748b' }}>{req.id} • {req.time}</span>
+                                                    </div>
+                                                    <div style={{ fontSize: '0.88rem', color: '#222', lineHeight: 1.4 }}>{req.details}</div>
+                                                    <button
+                                                        className="btn-resolved"
+                                                        style={{ width: '100%', minHeight: '42px', marginTop: '4px' }}
+                                                        onClick={() => handleResolveRequest(req.id)}
+                                                    >
+                                                        Resolved ✓
+                                                    </button>
+                                                </div>
                                             ))}
-                                        </tbody>
-                                    </table>
+                                        </div>
+                                    </>
                                 )}
 
                                 {/* Mobile SMS Alert Gateway Configuration & Live Dispatch Log */}

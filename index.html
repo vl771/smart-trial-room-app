@@ -1861,6 +1861,7 @@
             const isHttpOrigin = typeof window !== 'undefined' && (window.location.protocol === 'http:' || window.location.protocol === 'https:');
             const [serverBaseUrl, setServerBaseUrl] = useState(isHttpOrigin ? '' : null);
             const [serverLanUrl, setServerLanUrl] = useState('');
+            const [lastEsp32PollAt, setLastEsp32PollAt] = useState(null);
             const [backendMode, setBackendMode] = useState(isHttpOrigin ? 'connecting' : 'standalone');
             const hasLoadedServerSmsRef = useRef(false);
             const channelRef = useRef(null);
@@ -2079,6 +2080,7 @@
                         }
                         setBackendMode('connected');
                         if (data.lanUrl) setServerLanUrl(data.lanUrl);
+                        setLastEsp32PollAt(data.lastEsp32PollAt || null);
                         if (Date.now() - lastMutationTsRef.current < 1500) {
                             // Skip replacing state right in the middle of an in-flight local POST
                         } else {
@@ -2873,9 +2875,9 @@
                                     color: backendMode === 'outdated' ? '#991b1b' : '#334155'
                                 }}>
                                     <span>
-                                        {backendMode === 'connected' && `🟢 Connected to Python Server (${serverLanUrl || 'http://localhost:8000'}): Cross-tab, Phone QR & Direct Mobile SMS API active.`}
+                                        {backendMode === 'connected' && `🟢 Connected to Server (${window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' ? (serverLanUrl || 'http://localhost:8000') : window.location.origin}) • API Host: ${window.location.host || 'localhost:8000'} • ${lastEsp32PollAt ? `ESP32 Polled at ${lastEsp32PollAt}` : 'Waiting for ESP32 API poll (/api/status)'}`}
                                         {backendMode === 'outdated' && '⚠️ Older server.py detected on port 8000! Restart "python server.py" to enable PIR & direct Mobile SMS.'}
-                                        {backendMode === 'standalone' && 'ℹ️ Standalone Multi-Tab Mode (file://): Requests sync across browser tabs automatically. Start "python server.py" for real carrier SMS & Phone QR.'}
+                                        {backendMode === 'standalone' && 'ℹ️ Standalone Multi-Tab Mode (file://): Requests sync across browser tabs automatically. Open your Render link on phone & Admin so ESP32 can reach the same server.'}
                                         {(backendMode === 'connecting' || backendMode === 'unreachable') && '🟡 Attempting connection to server.py... Cross-tab & local simulation remain active.'}
                                     </span>
                                     {backendMode !== 'connected' && (

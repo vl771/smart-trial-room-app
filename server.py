@@ -90,7 +90,9 @@ STATE = {
         }
     ],
     "requests": [],
-    "smsLogs": []
+    "smsLogs": [],
+    "lastEsp32PollAt": None,
+    "lastEsp32Path": None
 }
 
 
@@ -312,11 +314,15 @@ class SmartFittingRoomHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def send_json(self, code, data, compact=False):
+        body = json.dumps(data, separators=(",", ":")) if compact else json.dumps(data)
+        encoded = body.encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(encoded)))
+        self.send_header("Connection", "close")
         self.end_headers()
-        body = json.dumps(data, separators=(",", ":")) if compact else json.dumps(data)
-        self.wfile.write(body.encode("utf-8"))
+        self.wfile.write(encoded)
+        self.wfile.flush()
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -330,10 +336,14 @@ class SmartFittingRoomHandler(http.server.SimpleHTTPRequestHandler):
                 "requests": STATE["requests"],
                 "smsConfig": get_public_sms_config(),
                 "smsLogs": STATE["smsLogs"],
+                "lastEsp32PollAt": STATE["lastEsp32PollAt"],
+                "lastEsp32Path": STATE["lastEsp32Path"],
             })
             return
 
         if path == "/api/status":
+            STATE["lastEsp32PollAt"] = datetime.datetime.now().strftime("%I:%M:%S %p")
+            STATE["lastEsp32Path"] = self.path
             query = urllib.parse.parse_qs(parsed.query)
             room_param = (query.get("room") or query.get("roomId") or [None])[0]
             if room_param is not None:
@@ -429,6 +439,9 @@ class SmartFittingRoomHandler(http.server.SimpleHTTPRequestHandler):
         elif path in ("/api/pir-trigger", "/api/radar-trigger"):
             room_id = int(payload.get("roomId", 1))
             now_time = datetime.datetime.now().strftime("%I:%M:%S %p")
+            if payload.get("gpioPin") or "ESP32" in (self.headers.get("User-Agent") or ""):
+                STATE["lastEsp32PollAt"] = now_time
+                STATE["lastEsp32Path"] = self.path
             for r in STATE["rooms"]:
                 if r["id"] == room_id:
                     if "motion" in payload:

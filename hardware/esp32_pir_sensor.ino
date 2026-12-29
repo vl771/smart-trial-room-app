@@ -22,7 +22,7 @@ const char* password = "YOUR_WIFI_PASSWORD";
 // -------- 2. YOUR RENDER SERVER DETAILS --------
 // Copy EXACT domain from Chrome address bar (NO "https://" and NO trailing "/")
 const char* host       = "smart-trial-room-app.onrender.com";
-const char* statusPath = "/api/status";       // Use "/api/status?room=1" for Room 1 only
+const char* statusPath = "/api/status?room=1"; // Room No. 1 only ("/api/status" also defaults to Room 1)
 const char* pirPath    = "/api/pir-trigger";  // Uploads PIR status to Admin Dashboard
 const int   httpsPort  = 443;
 const int   ROOM_ID    = 1;
@@ -42,12 +42,9 @@ unsigned long lastPollTime = 0;
 const unsigned long POLL_INTERVAL = 3000;   // Check website every 3 seconds
 
 void configureTlsClient(WiFiClientSecure& client) {
-  client.setInsecure(); // Skip SSL certificate check
-  client.setHandshakeTimeout(30);
+  client.setInsecure(); // Skip SSL certificate check (works across ESP32 core 1.x/2.x/3.x)
 #if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
   client.setTimeout(15000); // ms in Arduino-ESP32 v3.x
-#else
-  client.setTimeout(15);    // seconds in Arduino-ESP32 v1/v2
 #endif
 }
 
@@ -88,9 +85,8 @@ void sendPirToServer(int roomId, bool occupied) {
   configureTlsClient(client);
 
   if (!client.connect(host, httpsPort)) {
-    char errBuf[100] = {0};
-    client.lastError(errBuf, sizeof(errBuf));
-    Serial.printf("[PIR] TLS connect failed to %s: %s\n", host, errBuf);
+    Serial.print("[PIR] TLS connect failed to ");
+    Serial.println(host);
     return;
   }
 
@@ -133,9 +129,8 @@ void checkWebAssistance() {
 
   Serial.println("[WEB] Polling https://" + String(host) + String(statusPath));
   if (!client.connect(host, httpsPort)) {
-    char errBuf[100] = {0};
-    client.lastError(errBuf, sizeof(errBuf));
-    Serial.printf("[WEB] Connection to Render failed (%s): %s\n", host, errBuf);
+    Serial.print("[WEB] Connection to Render failed for host: ");
+    Serial.println(host);
     return;
   }
 

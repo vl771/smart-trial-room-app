@@ -341,51 +341,67 @@ class SmartFittingRoomHandler(http.server.SimpleHTTPRequestHandler):
             })
             return
 
-        if path == "/api/status":
+        if path in ("/api/status", "/api/status/1", "/api/status/room1", "/api/room1/status", "/api/status/2", "/api/status/room2", "/api/status/3", "/api/status/room3"):
             STATE["lastEsp32PollAt"] = datetime.datetime.now().strftime("%I:%M:%S %p")
             STATE["lastEsp32Path"] = self.path
             query = urllib.parse.parse_qs(parsed.query)
             room_param = (query.get("room") or query.get("roomId") or [None])[0]
-            target_id = None
-            if room_param is not None:
+
+            if room_param and str(room_param).lower() == "all":
+                target_id = None
+            elif room_param is not None:
                 try:
                     target_id = int(room_param)
                 except ValueError:
-                    target_id = None
+                    target_id = 1
+            elif path.endswith("2"):
+                target_id = 2
+            elif path.endswith("3"):
+                target_id = 3
+            else:
+                # Default to Trial Room 01 only
+                target_id = 1
 
             def req_matches_room(req_item, rid):
-                return req_item.get("room") == f"Trial Room 0{rid}" or f"0{rid}" in str(req_item.get("room", ""))
+                room_txt = str(req_item.get("room", ""))
+                return room_txt == f"Trial Room 0{rid}" or f"0{rid}" in room_txt or room_txt.endswith(str(rid))
 
-            matched_reqs = (
-                [r_item for r_item in STATE["requests"] if req_matches_room(r_item, target_id)]
-                if target_id is not None
-                else STATE["requests"]
-            )
-            has_help = len(matched_reqs) > 0
+            if target_id is None:
+                matched_reqs = STATE["requests"]
+                has_help = len(matched_reqs) > 0
+                room_entries = []
+                for r in STATE["rooms"]:
+                    room_help = any(req_matches_room(req_item, r["id"]) for req_item in matched_reqs)
+                    room_entries.append({
+                        "id": r["id"],
+                        "name": r["name"],
+                        "occupied": r["status"] == "OCCUPIED",
+                        "occupancy": r["status"] or "AWAITING",
+                        "helpRequested": room_help,
+                        "requestStatus": "PENDING" if room_help else "CLEAR",
+                    })
+                status_payload = {
+                    "helpRequested": has_help,
+                    "assistance": has_help,
+                    "pendingCount": len(matched_reqs),
+                    "status": "PENDING" if has_help else "CLEAR",
+                    "rooms": room_entries,
+                }
+            else:
+                room_obj = next((r for r in STATE["rooms"] if r["id"] == target_id), STATE["rooms"][0])
+                matched_reqs = [r_item for r_item in STATE["requests"] if req_matches_room(r_item, room_obj["id"])]
+                has_help = len(matched_reqs) > 0
+                status_payload = {
+                    "roomId": room_obj["id"],
+                    "room": room_obj["name"],
+                    "occupied": room_obj["status"] == "OCCUPIED",
+                    "occupancy": room_obj["status"] or "AWAITING",
+                    "helpRequested": has_help,
+                    "assistance": has_help,
+                    "pendingCount": len(matched_reqs),
+                    "status": "PENDING" if has_help else "CLEAR",
+                }
 
-            room_entries = []
-            for r in STATE["rooms"]:
-                room_help = (
-                    any(req_matches_room(req_item, r["id"]) for req_item in matched_reqs)
-                    if (target_id is None or r["id"] == target_id)
-                    else False
-                )
-                room_entries.append({
-                    "id": r["id"],
-                    "name": r["name"],
-                    "occupied": r["status"] == "OCCUPIED",
-                    "occupancy": r["status"] or "AWAITING",
-                    "helpRequested": room_help,
-                    "requestStatus": "PENDING" if room_help else "CLEAR",
-                })
-
-            status_payload = {
-                "helpRequested": has_help,
-                "assistance": has_help,
-                "pendingCount": len(matched_reqs),
-                "status": "PENDING" if has_help else "CLEAR",
-                "rooms": room_entries,
-            }
             if has_help:
                 status_payload["alert"] = "HELP"
             self.send_json(200, status_payload, compact=True)

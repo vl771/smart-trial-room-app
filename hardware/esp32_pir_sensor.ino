@@ -15,13 +15,12 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 
-// -------- 1. WI-FI CREDENTIALS --------
+// -------- 1. WI-FI CREDENTIALS (MUST BE 2.4 GHz Wi-Fi / Hotspot) --------
 const char* ssid     = "YOUR_WIFI_NAME";
 const char* password = "YOUR_WIFI_PASSWORD";
 
 // -------- 2. YOUR RENDER SERVER DETAILS --------
-// IMPORTANT: Copy the exact domain from your Render Dashboard (or Admin Panel -> "API Host")
-// Example: "smart-trial-room.onrender.com" (NO "https://" and NO trailing "/")
+// Copy EXACT domain from Chrome address bar (NO "https://" and NO trailing "/")
 const char* host       = "smart-trial-room-app.onrender.com";
 const char* statusPath = "/api/status";       // Use "/api/status?room=1" for Room 1 only
 const char* pirPath    = "/api/pir-trigger";  // Uploads PIR status to Admin Dashboard
@@ -42,6 +41,16 @@ const unsigned long VACANT_TIMEOUT = 15000; // 15 seconds
 unsigned long lastPollTime = 0;
 const unsigned long POLL_INTERVAL = 3000;   // Check website every 3 seconds
 
+void configureTlsClient(WiFiClientSecure& client) {
+  client.setInsecure(); // Skip SSL certificate check
+  client.setHandshakeTimeout(30);
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  client.setTimeout(15000); // ms in Arduino-ESP32 v3.x
+#else
+  client.setTimeout(15);    // seconds in Arduino-ESP32 v1/v2
+#endif
+}
+
 void setup() {
   Serial.begin(115200);
   delay(500);
@@ -51,12 +60,17 @@ void setup() {
   pinMode(RED_LED_PIN, OUTPUT);
   pinMode(BLUE_LED_PIN, OUTPUT);
 
+  // Quick boot hardware check for all 3 LEDs (Red -> Green -> Blue)
+  digitalWrite(RED_LED_PIN, HIGH);   delay(350); digitalWrite(RED_LED_PIN, LOW);
+  digitalWrite(GREEN_LED_PIN, HIGH); delay(350); digitalWrite(GREEN_LED_PIN, LOW);
+  digitalWrite(BLUE_LED_PIN, HIGH);  delay(450); digitalWrite(BLUE_LED_PIN, LOW);
+
   // Start as Vacant (Green ON)
   digitalWrite(GREEN_LED_PIN, HIGH);
-  digitalWrite(RED_LED_PIN, LOW);
-  digitalWrite(BLUE_LED_PIN, LOW);
 
-  Serial.print("Connecting to Wi-Fi");
+  WiFi.mode(WIFI_STA);
+  Serial.print("Connecting to 2.4GHz Wi-Fi: ");
+  Serial.println(ssid);
   WiFi.begin(ssid, password);
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
@@ -71,12 +85,12 @@ void sendPirToServer(int roomId, bool occupied) {
   if (WiFi.status() != WL_CONNECTED) return;
 
   WiFiClientSecure client;
-  client.setInsecure();
-  client.setHandshakeTimeout(20);
-  client.setTimeout(20);
+  configureTlsClient(client);
 
   if (!client.connect(host, httpsPort)) {
-    Serial.println("[PIR] TLS connect failed to Render host: " + String(host));
+    char errBuf[100] = {0};
+    client.lastError(errBuf, sizeof(errBuf));
+    Serial.printf("[PIR] TLS connect failed to %s: %s\n", host, errBuf);
     return;
   }
 
@@ -97,7 +111,7 @@ void sendPirToServer(int roomId, bool occupied) {
   client.flush();
 
   unsigned long startWait = millis();
-  while ((client.connected() || client.available()) && (millis() - startWait < 5000)) {
+  while ((client.connected() || client.available()) && (millis() - startWait < 6000)) {
     while (client.available()) {
       client.read();
     }
@@ -115,17 +129,16 @@ void checkWebAssistance() {
   }
 
   WiFiClientSecure client;
-  client.setInsecure();           // Skip SSL certificate check
-  client.setHandshakeTimeout(20); // Allow slow TLS handshake on mobile hotspots
-  client.setTimeout(20);          // 20s stream timeout
+  configureTlsClient(client);
 
   Serial.println("[WEB] Polling https://" + String(host) + String(statusPath));
   if (!client.connect(host, httpsPort)) {
-    Serial.println("[WEB] Connection to Render failed! Check host URL or Wi-Fi internet.");
+    char errBuf[100] = {0};
+    client.lastError(errBuf, sizeof(errBuf));
+    Serial.printf("[WEB] Connection to Render failed (%s): %s\n", host, errBuf);
     return;
   }
 
-  // Include User-Agent & Accept-Encoding: identity so Cloudflare/Render proxy responds immediately
   client.print(String("GET ") + statusPath + " HTTP/1.1\r\n" +
                "Host: " + host + "\r\n" +
                "User-Agent: ESP32-SmartTrialRoom/1.0\r\n" +
@@ -134,7 +147,7 @@ void checkWebAssistance() {
                "Connection: close\r\n\r\n");
   client.flush();
 
-  // Wait up to 20 seconds (covers Render free-tier cold start wake-up)
+  // Wait up to 20 seconds for server response (handles Render cold start wake-up)
   unsigned long timeout = millis();
   while (client.available() == 0) {
     if (!client.connected() && client.available() == 0) {
@@ -150,10 +163,10 @@ void checkWebAssistance() {
     delay(20);
   }
 
-  // Read FULL response headers + JSON body cleanly as chars (NOT integer byte codes!)
+  // Read FULL response headers + JSON body cleanly as chars
   String payload = "";
   unsigned long readStart = millis();
-  while ((client.connected() || client.available()) && (millis() - readStart < 5000)) {
+  while ((client.connected() || client.available()) && (millis() - readStart < 6000)) {
     while (client.available()) {
       char c = (char)client.read();
       payload += c;
@@ -167,9 +180,11 @@ void checkWebAssistance() {
 
   // Turn Blue LED ON or OFF based on server response
   if (payload.indexOf("\"helpRequested\":true") >= 0 ||
+      payload.indexOf("\"helpRequested\": true") >= 0 ||
       payload.indexOf("\"assistance\":true") >= 0 ||
-      payload.indexOf("\"status\":\"PENDING\"") >= 0 ||
-      payload.indexOf("\"alert\":\"HELP\"") >= 0) {
+      payload.indexOf("\"assistance\": true") >= 0 ||
+      payload.indexOf("PENDING") >= 0 ||
+      payload.indexOf("HELP") >= 0) {
     digitalWrite(BLUE_LED_PIN, HIGH);
     Serial.println("[LED] Blue LED ON (Assistance Requested)");
   } else {
